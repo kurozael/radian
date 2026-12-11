@@ -1,0 +1,60 @@
+.ext-tool-control {
+  position: relative;
+  flex: none;
+}
+
+.ext-tool-chip .icon:first-child {
+  color: var(--accent-soft);
+}
+
+.ext-tool-chip.active {
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+.ext-tool-chip-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex: none;
+}
+
+.ext-tool-chip-label {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ext-tool-chip .chevron {
+  color: var(--text-faint);
+  margin-left: -2px;
+}
+
+.ext-tool-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 324px;
+  max-height: min(560px, calc(100vh - 140px));
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  background: rgba(20, 23, 31, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--highlight);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+  overflow: hidden;
+  z-index: 4;
+}
+
+.ext-tool-host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}

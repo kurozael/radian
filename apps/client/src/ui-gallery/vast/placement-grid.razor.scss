@@ -1,0 +1,34 @@
+// The placement range-ring overlay (a WorldPanel-hosted PanelComponent on the build plane). The root is a fixed
+// logical square; rings are percentages of it. Real-world size comes from the GameObject's scale.
+//
+// The root size MUST match StructurePlacement.GridPanelPixels (4000) and is kept high for resolution: the
+// WorldPanel rasterises to a texture that magnifies when zoomed in, so the large logical size keeps text crisp.
+// Absolute sizes (border, font, margin) are scaled to that root, so they look the same in-world but sharper.
+
+.placement-grid {
+	width: 4000px;
+	height: 4000px;
+	pointer-events: none;
+
+	.ring {
+		position: absolute;
+		flex-direction: column;
+		align-items: center;
+		border-radius: 50%;
+		border: 4px solid rgba( 255, 255, 255, 0.18 );
+
+		&.outer {
+			border-width: 8px;
+			border-color: rgba( 120, 200, 255, 0.5 );
+		}
+
+		.ring-label {
+			margin-top: -72px;
+			font-family: "Space Grotesk", sans-serif;
+			font-size: 32px;
+			font-weight: 600;
+			color: rgba( 255, 255, 255, 0.65 );
+			text-shadow: 0 0 32px rgba( 0, 0, 0, 0.8 );
+		}
+	}
+}

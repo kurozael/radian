@@ -1,0 +1,127 @@
+@import "./vast/theme.scss";
+
+// The gallery's own card (not a Vast panel): Vast's window chrome holding the engine controls and the ported
+// SettingSlider, placed where the Overview window sits in the asteroid field capture.
+UiGallery {
+	width: 100%;
+	height: 100%;
+
+	.gallery-card {
+		@include window;
+		position: absolute;
+		right: 56px;
+		top: 380px;
+		width: 430px;
+		flex-direction: column;
+		pointer-events: all;
+		backdrop-filter: blur( $blur );
+
+		.gc-head {
+			@include titlebar;
+			cursor: default;
+
+			.gc-sub { font-size: 10px; color: $text-faint; }
+		}
+
+		.gc-body {
+			flex-direction: column;
+			gap: 10px;
+			padding: 12px 14px 14px;
+		}
+
+		.gc-row {
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.gc-key {
+			flex-shrink: 0;
+			width: 96px;
+			font-size: 10px;
+			font-weight: 600;
+			letter-spacing: 1px;
+			text-transform: uppercase;
+			color: $text-faint;
+		}
+
+		.gc-value { font-size: 11px; color: $accent; }
+
+		.gc-button {
+			@include btn;
+			gap: 6px;
+
+			i { font-size: 14px; }
+		}
+
+		.gc-input {
+			@include field;
+			flex-grow: 1;
+		}
+
+		.gc-check {
+			gap: 6px;
+			font-size: 11px;
+			color: $text-dim;
+			pointer-events: all;
+
+			.checkmark {
+				width: 16px;
+				height: 16px;
+				font-size: 14px;
+				justify-content: center;
+				align-items: center;
+				color: $accent;
+				background-color: rgba( 0, 0, 0, 0.35 );
+				border: 1px solid $line-strong;
+			}
+		}
+
+		.gc-icon {
+			width: 40px;
+			height: 40px;
+			object-fit: contain;
+			background-color: $raised;
+			border: 1px solid $line;
+		}
+
+		.gc-glyph {
+			font-size: 24px;
+			color: $credits;
+		}
+
+		.gc-echo {
+			font-size: 11px;
+			color: $text-dim;
+		}
+
+		.gc-preview {
+			height: 180px;
+			border: 1px solid $line;
+			background-color: rgba( 0, 0, 0, 0.4 );
+			pointer-events: all;
+			cursor: grab;
+		}
+
+		.gc-select {
+			@include field;
+			min-height: 30px;
+		}
+
+		.gc-hint {
+			font-size: 10px;
+			color: $text-faint;
+		}
+	}
+}
+
+// Cached hull thumbnails and ScenePanel snapshots, shown as background images.
+UiGallery .gallery-card .gc-thumb {
+	width: 96px;
+	height: 48px;
+	flex-shrink: 0;
+	background-color: rgba( 255, 255, 255, 0.04 );
+	background-size: cover;
+	background-position: center;
+	border: 1px solid rgba( 255, 255, 255, 0.08 );
+}

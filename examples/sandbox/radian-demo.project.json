@@ -1,0 +1,17 @@
+{
+  "Title": "Radian Sandbox",
+  "Type": "game",
+  "Org": "radian",
+  "Ident": "sandbox",
+  "Schema": 1,
+  "Assets": "assets",
+  "Code": {
+    "Shared": "code/src/index.ts",
+    "Client": "code/src/client/index.ts"
+  },
+  "Resources": "/scenes/*\n/prefabs/*",
+  "Metadata": {
+    "TickRate": 60,
+    "StartupScene": "scenes/showcase.scene"
+  }
+}

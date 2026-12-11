@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "node_modules/.tsc/web",
+    "lib": ["ES2023", "ESNext.Decorators", "DOM", "DOM.Iterable"],
+    "types": ["@webgpu/types", "vite/client"]
+  },
+  "include": [
+    "packages/*/src/**/*",
+    "examples/*/code/src/**/*",
+    "apps/client/src/**/*",
+    "apps/editor/src/**/*",
+    "tools/build/virtual-project.d.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "apps/editor/src/backend/**/*",
+    "packages/engine/src/node.ts",
+    "packages/engine/src/sqlite-record-store.ts",
+    "packages/engine/src/native/node-webassembly.d.ts",
+    "packages/net/src/server.ts",
+    "packages/net/src/transport/webrtc-server.ts",
+    "packages/net/src/transport/webrtc-worker.ts",
+    "packages/net/src/transport/peer-thread-client.fixture.ts",
+    "examples/*/code/src/server/**/*"
+  ]
+}

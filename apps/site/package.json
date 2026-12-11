@@ -1,0 +1,16 @@
+{
+  "name": "@radian/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Flagship open-source landing page for the TypeScript + WebGPU 3D engine & browser editor",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  }
+}

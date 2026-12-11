@@ -1,0 +1,116 @@
+@import "./theme.scss";
+
+ConfirmWindow {
+	// Centered dialog (horizontal centering handled in code via AutoCenterHorizontal); a little above middle.
+	position: absolute;
+	top: 40%;
+	left: 50%;
+	font-family: $font;
+	pointer-events: none;
+
+	.window {
+		@include window;
+		flex-direction: column;
+		width: 360px;
+		border-left: 2px solid $danger;
+		pointer-events: all;
+
+		.cp-head {
+			@include titlebar;
+
+			.cp-title {
+				flex-grow: 1;
+				font-size: 11px;
+				font-weight: 600;
+				letter-spacing: 2px;
+				text-transform: uppercase;
+				color: $text-dim;
+			}
+
+			.close { @include close-btn; }
+		}
+
+		.cp-body {
+			flex-direction: column;
+			padding: 16px;
+
+			.cp-message {
+				font-size: 13px;
+				color: $text;
+				white-space: pre-wrap;
+			}
+
+			// Optional item preview card (e.g. the graft about to be destroyed): icon tile + rarity-coloured name,
+			// in the game's glass-tile language, hover for the full item tooltip.
+			.cp-preview {
+				flex-direction: row;
+				align-items: center;
+				gap: 10px;
+				margin-top: 12px;
+				padding: 8px 12px;
+				background-image: $surface-grad;
+				// Real border, not an inset box-shadow (engine renders those as a stray line).
+				border: 1px solid $line;
+
+				// Decorative children must NOT swallow the hover, or the row's onmouseover item tooltip never
+				// fires (same requirement as the Grafts-tab rows).
+				ItemIcon { width: 36px; height: 36px; pointer-events: none; }
+
+				.cp-preview-glyph {
+					pointer-events: none;
+					width: 36px;
+					height: 36px;
+					align-items: center;
+					justify-content: center;
+					text-align: center;
+					font-family: "Material Icons";
+					font-size: 20px;
+					color: $text-dim;
+					background-color: rgba(4, 6, 10, 0.6);
+					border: 1px solid $line;
+				}
+
+				.cp-preview-name {
+					pointer-events: none;
+					font-size: 14px;
+					font-weight: 600;
+				}
+			}
+
+			// A LIST of preview cards (e.g. every augment a hangar strip will destroy) - the same cards stacked,
+			// scrolling if there are more than fit. Its own top margin carries the gap from the message, so the
+			// cards inside drop theirs.
+			.cp-preview-list {
+				flex-direction: column;
+				gap: 6px;
+				margin-top: 12px;
+				max-height: 200px;
+				overflow-y: scroll;
+
+				.cp-preview { margin-top: 0; }
+			}
+		}
+
+		.cp-foot {
+			flex-direction: row;
+			justify-content: flex-end;
+			align-items: center;
+			gap: 8px;
+			padding: 0 16px 16px;
+
+			.cp-cancel {
+				@include btn;
+				padding: 8px 16px;
+				letter-spacing: 1px;
+			}
+
+			.cp-confirm {
+				@include btn;
+				@include tint-danger;
+				padding: 8px 18px;
+				font-weight: 600;
+				letter-spacing: 1px;
+			}
+		}
+	}
+}

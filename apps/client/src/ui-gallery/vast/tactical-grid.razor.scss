@@ -1,0 +1,33 @@
+// The tactical range grid (a WorldPanel-hosted PanelComponent following the pilot's ship). Same construction as
+// PlacementGrid - fixed logical square, rings as percentages, real size from the GameObject scale - but tuned
+// dimmer and thinner: it's ambient instrumentation that fades in at overview zoom, not a modal tool.
+//
+// Root size MUST match TacticalGrid.GridPanelPixels (4000).
+
+.tactical-grid {
+	width: 4000px;
+	height: 4000px;
+	pointer-events: none;
+
+	.ring {
+		position: absolute;
+		flex-direction: column;
+		align-items: center;
+		border-radius: 50%;
+		border: 3px solid rgba( 126, 208, 244, 0.28 );
+
+		&.outer {
+			border-width: 4px;
+			border-color: rgba( 126, 208, 244, 0.46 );
+		}
+
+		.ring-label {
+			margin-top: -64px;
+			font-family: "Space Grotesk", sans-serif;
+			font-size: 26px;
+			font-weight: 600;
+			color: rgba( 202, 236, 252, 0.9 );
+			text-shadow: 0 0 10px rgba( 0, 0, 0, 1 ), 0 0 24px rgba( 0, 0, 0, 0.9 );
+		}
+	}
+}

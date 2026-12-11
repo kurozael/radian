@@ -1,0 +1,50 @@
+{
+  "ResourceVersion": 2,
+  "__version": 2,
+  "RootObject": {
+    "__guid": "4a9e10c0-1122-4334-8556-778899aacc01",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "Orbit_Beacon",
+    "Position": "0,0,18",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "light_point,light",
+    "Enabled": true,
+    "Components": [
+      {
+        "__type": "Sandbox.PointLight",
+        "__guid": "4a9e10c0-1122-4334-8556-778899aacc02",
+        "__enabled": true,
+        "LightColor": "1.6,2.8,4.2,1",
+        "Radius": 100,
+        "Attenuation": 1,
+        "Shadows": false
+      },
+      {
+        "__type": "Radian.PrimitiveMesh",
+        "__guid": "4a9e10c0-1122-4334-8556-778899aacc03",
+        "__enabled": true,
+        "shape": "octahedron",
+        "size": 6,
+        "color": "0.36,0.62,0.97,1",
+        "roughness": 0.14,
+        "metalness": 0.8,
+        "emissive": "0.36,0.62,0.97,1",
+        "emissiveStrength": 3.2,
+        "refractFactor": 0
+      },
+      {
+        "__type": "Radian.OrbitMotion",
+        "__guid": "4a9e10c0-1122-4334-8556-778899aacc04",
+        "__enabled": true,
+        "center": "0,0,22",
+        "radius": 32,
+        "angularSpeed": -1.1,
+        "phase": 1.57,
+        "verticalAmplitude": 5
+      }
+    ],
+    "Children": []
+  }
+}

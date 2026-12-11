@@ -1,0 +1,346 @@
+{
+  "__guid": "4a9e10c0-1122-4334-8556-778899aabb01",
+  "Title": "Radian WebGPU Showcase",
+  "ResourceVersion": 3,
+  "__version": 3,
+  "SceneProperties": {},
+  "GameObjects": [
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb02",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Scene Information",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.SceneInformation",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb03",
+          "__enabled": true,
+          "Title": "Radian WebGPU Showcase",
+          "Author": "Radian",
+          "Description": "Interactive WebGPU PBR, clustered dynamic lights, and Snell optical refraction sandbox."
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb10",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Key Sun Light",
+      "Position": "60,55,75",
+      "Rotation": "-0.38,-0.16,0.52,0.75",
+      "Scale": "1,1,1",
+      "Tags": "light_directional,light",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.DirectionalLight",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb11",
+          "__enabled": true,
+          "LightColor": "3.1,2.75,2.25,1",
+          "SkyColor": "0.14,0.18,0.26,1",
+          "Shadows": true,
+          "ShadowCascadeCount": 4,
+          "ShadowBias": 0.0005,
+          "ContactShadows": true
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb12",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Rim Fill Light",
+      "Position": "-70,-45,45",
+      "Rotation": "0.18,0.22,-0.68,0.68",
+      "Scale": "1,1,1",
+      "Tags": "light_directional,light",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.DirectionalLight",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb13",
+          "__enabled": true,
+          "LightColor": "0.45,0.58,0.82,1",
+          "SkyColor": "0,0,0,1",
+          "Shadows": false
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb14",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Main Camera",
+      "Position": "-82,-52,42",
+      "Rotation": "-0.08,0.12,0.28,0.95",
+      "Scale": "1,1,1",
+      "Tags": "maincamera",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.CameraComponent",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb15",
+          "__enabled": true,
+          "FieldOfView": 58,
+          "IsMainCamera": true,
+          "BackgroundColor": "0.043,0.047,0.063,1",
+          "ZNear": 1,
+          "ZFar": 2000
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb20",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Studio Floor",
+      "Position": "0,0,0",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb21",
+          "__enabled": true,
+          "shape": "plane",
+          "size": 120,
+          "color": "0.09,0.10,0.13,1",
+          "roughness": 0.42,
+          "metalness": 0.25,
+          "emissive": "0,0,0,1",
+          "emissiveStrength": 0,
+          "refractFactor": 0
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb30",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Core Monolith",
+      "Position": "0,0,22",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb31",
+          "__enabled": true,
+          "shape": "octahedron",
+          "size": 22,
+          "color": "0.24,0.26,0.32,1",
+          "roughness": 0.22,
+          "metalness": 0.88,
+          "emissive": "0.90,0.64,0.25,1",
+          "emissiveStrength": 0.12,
+          "refractFactor": 0
+        },
+        {
+          "__type": "Radian.SpinMotion",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb32",
+          "__enabled": true,
+          "degreesPerSecond": "0,0,24",
+          "bobAmplitude": 2.4,
+          "bobSpeed": 1.4
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb33",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Orbital Ring",
+          "Position": "0,0,0",
+          "Rotation": "0.22,0.14,0,0.965",
+          "Scale": "1,1,1",
+          "Tags": "",
+          "Enabled": true,
+          "Components": [
+            {
+              "__type": "Radian.PrimitiveMesh",
+              "__guid": "4a9e10c0-1122-4334-8556-778899aabb34",
+              "__enabled": true,
+              "shape": "torus",
+              "size": 44,
+              "color": "0.90,0.64,0.25,1",
+              "roughness": 0.24,
+              "metalness": 0.92,
+              "emissive": "0.90,0.64,0.25,1",
+              "emissiveStrength": 0.08,
+              "refractFactor": 0
+            },
+            {
+              "__type": "Radian.SpinMotion",
+              "__guid": "4a9e10c0-1122-4334-8556-778899aabb35",
+              "__enabled": true,
+              "degreesPerSecond": "14,8,-32",
+              "bobAmplitude": 0,
+              "bobSpeed": 1
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb40",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Refractive Glass Orb",
+      "Position": "-26,18,13",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb41",
+          "__enabled": true,
+          "shape": "sphere",
+          "size": 16,
+          "color": "0.55,0.75,0.95,1",
+          "roughness": 0.08,
+          "metalness": 0.1,
+          "emissive": "0.36,0.62,0.97,1",
+          "emissiveStrength": 0.06,
+          "refractFactor": 0.92
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb42",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Brushed Gold Pillar",
+      "Position": "28,-16,12",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb43",
+          "__enabled": true,
+          "shape": "cylinder",
+          "size": 24,
+          "color": "0.95,0.76,0.44,1",
+          "roughness": 0.2,
+          "metalness": 0.96,
+          "emissive": "0,0,0,1",
+          "emissiveStrength": 0,
+          "refractFactor": 0
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb50",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Amber Orbit Beacon",
+      "Position": "42,0,22",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "light_point,light",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.PointLight",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb51",
+          "__enabled": true,
+          "LightColor": "4.2,2.6,0.9,1",
+          "Radius": 120,
+          "Attenuation": 1,
+          "Shadows": false
+        },
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb52",
+          "__enabled": true,
+          "shape": "sphere",
+          "size": 4.2,
+          "color": "0.95,0.72,0.35,1",
+          "roughness": 0.15,
+          "metalness": 0.2,
+          "emissive": "0.95,0.68,0.28,1",
+          "emissiveStrength": 4.0,
+          "refractFactor": 0
+        },
+        {
+          "__type": "Radian.OrbitMotion",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb53",
+          "__enabled": true,
+          "center": "0,0,22",
+          "radius": 42,
+          "angularSpeed": 0.85,
+          "phase": 0,
+          "verticalAmplitude": 7
+        }
+      ],
+      "Children": []
+    },
+    {
+      "__guid": "4a9e10c0-1122-4334-8556-778899aabb60",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Emerald Orbit Beacon",
+      "Position": "-42,0,22",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "light_point,light",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.PointLight",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb61",
+          "__enabled": true,
+          "LightColor": "1.1,3.8,2.4,1",
+          "Radius": 120,
+          "Attenuation": 1,
+          "Shadows": false
+        },
+        {
+          "__type": "Radian.PrimitiveMesh",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb62",
+          "__enabled": true,
+          "shape": "sphere",
+          "size": 4.2,
+          "color": "0.35,0.92,0.62,1",
+          "roughness": 0.15,
+          "metalness": 0.2,
+          "emissive": "0.24,0.84,0.55,1",
+          "emissiveStrength": 4.0,
+          "refractFactor": 0
+        },
+        {
+          "__type": "Radian.OrbitMotion",
+          "__guid": "4a9e10c0-1122-4334-8556-778899aabb63",
+          "__enabled": true,
+          "center": "0,0,22",
+          "radius": 42,
+          "angularSpeed": 0.85,
+          "phase": 3.14,
+          "verticalAmplitude": 7
+        }
+      ],
+      "Children": []
+    }
+  ]
+}

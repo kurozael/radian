@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-web/
+builds/
+.cache/
+*.log
+.env
+.env.*
+.vite/
+**/.import-cache/
+native/target/
+apps/server/data/
+apps/desktop/release/
+/data/

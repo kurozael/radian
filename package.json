@@ -1,0 +1,54 @@
+{
+  "name": "radian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Radian: Open-source TypeScript & WebGPU 3D game engine, browser-native editor, authoritative WebRTC netcode, and multi-platform publishing.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git"
+  },
+  "homepage": "https://radianengine.com",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tools/*",
+    "examples/*/code"
+  ],
+  "scripts": {
+    "dev:site": "npm run dev -w @radian/site --",
+    "dev:editor": "npm run dev -w @radian/editor --",
+    "dev:client": "npm run dev -w @radian/client --",
+    "dev:server": "npm run dev -w @radian/server --",
+    "dev:desktop": "npm run dev -w @radian/desktop --",
+    "build:site": "npm run build -w @radian/site",
+    "build:editor": "npm run build -w @radian/editor",
+    "build:radian": "tsx tools/deploy/deploy-radian.ts --build-only",
+    "preview:radian": "tsx tools/deploy/deploy-radian.ts --preview",
+    "deploy:radian": "tsx tools/deploy/deploy-radian.ts",
+    "build:desktop": "npm run build -w @radian/client && npm run build -w @radian/desktop",
+    "pack:desktop": "npm run build -w @radian/client && npm run pack -w @radian/desktop --",
+    "dist:desktop": "npm run build -w @radian/client && npm run dist -w @radian/desktop --",
+    "build:wasm": "tsx tools/native/build-wasm.ts",
+    "build:box3d": "tsx tools/native/build-box3d.ts",
+    "publish": "tsx apps/editor/src/backend/publish-cli.ts",
+    "deploy": "tsx apps/editor/src/backend/deploy/deploy-cli.ts",
+    "typecheck": "tsc -b && npm run typecheck -w @radian/site",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@radian/build": "*",
+    "@types/node": "^24.0.0",
+    "@webgpu/types": "^0.1.74",
+    "binaryen": "^132.0.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "postcss": "^8.5.34",
+    "sass": "^1.108.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

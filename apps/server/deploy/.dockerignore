@@ -1,0 +1,10 @@
+# Build context: the published server folder. Only the server itself goes into the image - and never secrets:
+# server.env and other env files carry VAST_AUTH_KEY and are supplied at run time (docker run --env-file).
+Dockerfile
+.dockerignore
+*.service
+*.tar.gz
+*.cmd
+*.log
+*.env
+.env*

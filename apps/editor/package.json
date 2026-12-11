@@ -1,0 +1,18 @@
+{
+  "name": "@radian/editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generic web editor: opens a project, edits its scenes and prefabs with the project's code loaded (and hotloaded), plays in the viewport and publishes builds",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "tsx src/backend/server.ts"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "@radian/engine": "*",
+    "preact": "^11.2.0",
+    "@radian/build": "*"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "files": [
+    { "path": "prefabs/orbit_beacon.prefab", "kind": "prefab", "size": 1245 },
+    { "path": "scenes/showcase.scene", "kind": "scene", "size": 5762 }
+  ]
+}

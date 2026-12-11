@@ -1,0 +1,13 @@
+{
+  "name": "@radian/build",
+  "private": true,
+  "type": "module",
+  "description": "Shared toolchain helpers: project resolution, the project-code Vite plugin with hotload, decorator lowering (and the tsx field hook, ./register)",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    },
+    "./register": "./register.mjs"
+  }
+}

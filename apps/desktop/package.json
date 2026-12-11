@@ -1,0 +1,23 @@
+{
+  "name": "@radian/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generic Electron desktop shell: loads the published WebGPU client from disk over a custom protocol with native fullscreen and GPU flags",
+  "author": "Conclave Games Ltd",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --external:electron --external:steamworks.js --outfile=dist/main.js && esbuild src/preload.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --outfile=dist/preload.cjs && esbuild src/launcher-preload.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --outfile=dist/launcher-preload.cjs",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron . --dev-url http://127.0.0.1:5173",
+    "pack": "node scripts/pack-desktop.mjs",
+    "dist": "node scripts/pack-desktop.mjs --dist"
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

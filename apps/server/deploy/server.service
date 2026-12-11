@@ -1,0 +1,96 @@
+# Example systemd unit for the {{TITLE}} dedicated server ({{TARGET}} build {{VERSION}}).
+# Assumes the server folder lives at /opt/{{SERVICE}}/current (a symlink to the release in use) and runs as the
+# {{SERVICE}} system user. Install with:
+#
+#   sudo useradd --system --home /opt/{{SERVICE}} --shell /usr/sbin/nologin {{SERVICE}}
+#   sudo install -d -m 755 /etc/{{SERVICE}}
+#   sudo install -m 600 /dev/null /etc/{{SERVICE}}/{{SERVICE}}.env   # then add VAST_AUTH_KEY=<GAME_SERVER_KEY>
+#   sudo cp {{SERVICE}}.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now {{SERVICE}}
+#
+# Logs: journalctl -u {{SERVICE}} -f. Full guide: docs/deploy-linux.md.
+
+[Unit]
+Description={{TITLE}} dedicated server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User={{SERVICE}}
+Group={{SERVICE}}
+WorkingDirectory=/opt/{{SERVICE}}/current
+# /bin/sh keeps this working even if the release was copied without its executable bits.
+ExecStart=/bin/sh /opt/{{SERVICE}}/current/start-server.sh
+
+# NODE_ENV=production makes the server refuse to start without sign-in configured.
+Environment=NODE_ENV=production
+# Players sign in through the account backend, which signs the game tokens the server verifies.
+Environment=VAST_AUTH_ISSUER={{AUTH_ISSUER}}
+# Secrets - VAST_AUTH_KEY=<the backend's GAME_SERVER_KEY> - live in this root-owned, mode 600 file, read by systemd
+# before it drops to the service user. Never put the key on ExecStart or in an Environment= line: both are visible to
+# every local user (ps, systemctl show).
+EnvironmentFile=/etc/{{SERVICE}}/{{SERVICE}}.env
+Environment=VAST_PORT=7777
+Environment=VAST_ICE_PORT_RANGE=40000-42999
+Environment=VAST_HEAP_MB=4096
+# The world save (vast_save.db and its backups). systemd creates /var/lib/{{SERVICE}} owned by the service user and
+# keeps it writable under ProtectSystem=strict; the release folder stays read-only.
+StateDirectory={{SERVICE}}
+StateDirectoryMode=0750
+Environment=VAST_DATA=/var/lib/{{SERVICE}}
+# A console socket for tools on this machine (Deploy sends the restart countdown through it). /run/{{SERVICE}} is
+# created for the service user and removed when it stops; the socket is mode 600.
+RuntimeDirectory={{SERVICE}}
+RuntimeDirectoryMode=0750
+Environment=VAST_CONSOLE_SOCKET=/run/{{SERVICE}}/console.sock
+# Cloud VM behind 1:1 NAT (AWS, GCP, Azure): advertise the public address in ICE candidates.
+#Environment=VAST_PUBLIC_IP=203.0.113.10
+# The site that serves the browser client; signaling from any other origin is refused.
+#Environment=VAST_ALLOWED_ORIGINS=https://play.example.com
+# Serve signaling over HTTPS directly (or put a TLS reverse proxy in front and set VAST_TRUST_PROXY=1).
+#Environment=VAST_TLS_CERT=/etc/{{SERVICE}}/tls/fullchain.pem
+#Environment=VAST_TLS_KEY=/etc/{{SERVICE}}/tls/privkey.pem
+# node from somewhere other than PATH (a tarball install under /opt, say; ProtectHome hides /home).
+#Environment=VAST_NODE=/usr/local/bin/node
+
+# One UDP socket per WebRTC peer plus HTTP connections and Node's own descriptors: 2,000 players need ~4,700.
+LimitNOFILE=65536
+
+# SIGTERM starts a graceful shutdown (stop accepting, flush the game, notify clients) that exits 0.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+# Exit code 75 is the game asking to come back up (Game.Load, such as Vast's daily restart): a clean shutdown that
+# systemd counts as a success and starts again on the installed release.
+SuccessExitStatus=75
+RestartForceExitStatus=75
+
+# Sandboxing. The server is a Node process that needs the network (UDP for WebRTC, TCP for signaling and the backend,
+# and AF_NETLINK so Linux glibc getifaddrs() can enumerate local interfaces for node-datachannel/libjuice ICE host
+# candidates), its state and runtime folders, and nothing else: no devices, no kernel interfaces, no new privileges or
+# capabilities, no namespaces, no real-time scheduling, no setuid binaries, and only native system calls.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

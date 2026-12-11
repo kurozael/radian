@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Viewport Overlays: 2D Component Gizmo Badges & Live Camera Preview Card
+   ========================================================================== */
+
+.viewport-icon-layer {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-overlay, 40) - 5);
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style;
+}
+
+.viewport-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform, opacity;
+  outline: none;
+}
+
+.viewport-badge-disc {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(15, 18, 25, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--highlight);
+  backdrop-filter: blur(6px);
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.viewport-badge-disc .icon {
+  font-size: 16px;
+  color: var(--badge-color, var(--text));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.viewport-badge:hover {
+  z-index: 5 !important;
+}
+
+.viewport-badge:hover .viewport-badge-disc {
+  transform: scale(1.12);
+  background: rgba(21, 25, 35, 0.92);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.viewport-badge:active .viewport-badge-disc {
+  transform: scale(1.03);
+}
+
+.viewport-badge:focus-visible .viewport-badge-disc {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-ring), 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.viewport-badge.selected .viewport-badge-disc {
+  background: rgba(24, 21, 16, 0.9);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring), 0 4px 14px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.viewport-badge.selected:hover .viewport-badge-disc {
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 2.5px var(--accent-ring), 0 5px 16px rgba(0, 0, 0, 0.62);
+}
+
+.viewport-badge-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%) translateY(-2px);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(14, 16, 22, 0.92);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.viewport-badge:hover .viewport-badge-label,
+.viewport-badge:focus-visible .viewport-badge-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.viewport-badge.selected .viewport-badge-label {
+  border-color: var(--accent-border);
+  color: var(--accent-soft);
+}
+
+/* ==========================================================================
+   Live Picture-in-Picture Camera Preview Card
+   ========================================================================== */
+
+.camera-preview-card {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: var(--z-overlay, 40);
+  width: 274px;
+  background: rgba(18, 20, 27, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--highlight);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  color: var(--text);
+  user-select: none;
+}
+
+.camera-preview-card.collapsed {
+  width: auto;
+  max-width: 320px;
+}
+
+.camera-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 5px 0 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.camera-preview-card.collapsed .camera-preview-header {
+  border-bottom-color: transparent;
+}
+
+.camera-preview-icon {
+  font-size: 15px;
+  flex: none;
+}
+
+.camera-preview-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.camera-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.camera-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.camera-preview-pill.main {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent-soft);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.camera-preview-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-left: 2px;
+}
+
+.camera-preview-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+.camera-preview-btn .icon {
+  font-size: 15px;
+}
+
+.camera-preview-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.camera-preview-btn:active {
+  background: var(--surface-active);
+  color: var(--accent-soft);
+}
+
+.camera-preview-stage {
+  position: relative;
+  width: 272px;
+  height: 153px;
+  background: radial-gradient(ellipse at 50% 42%, var(--bg-2) 0%, var(--bg-0) 80%);
+  overflow: hidden;
+}
+
+.camera-preview-stage .camera-preview-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.camera-preview-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-align: center;
+  padding: 12px;
+}
+
+.camera-preview-fallback .icon {
+  font-size: 24px;
+  opacity: 0.55;
+}
+
+.camera-preview-frame-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}

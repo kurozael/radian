@@ -1,0 +1,227 @@
+// Builds every native WebAssembly module and writes its embedded TypeScript module (see native/README.md): each
+// kernel crate in the Cargo workspace under native/, then Box3D (native/box3d, through tools/native/build-box3d.ts).
+// The generated modules are committed, so a checkout without Rust or Zig still runs.
+//
+//   npm run build:wasm                      build every crate; rebuild Box3D if its module is stale
+//   npm run build:wasm -- --crate vast-aoi  build one crate (--crate box3d forces the Box3D build)
+//   npm run build:wasm -- --check           fail if any generated module is stale (needs neither Rust nor Zig)
+//   npm run build:wasm -- --no-opt          skip wasm-opt
+//
+// cargo is taken from PATH, else from ~/.cargo/bin. wasm-opt (binaryen) is optional: --wasm-opt <path>, $WASM_OPT,
+// PATH, or node_modules/binaryen.
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { delimiter, dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { box3dSourceHash, recordedBox3dHash } from "./build-box3d.ts";
+import { NATIVE_ROOT, REPO_ROOT, crateSourceHash, findWasmCrates, recordedSourceHash, type WasmCrate } from "./wasm-crates.ts";
+
+/** Target features rustc enables for wasm32-unknown-unknown (generic CPU) plus the SIMD that .cargo/config.toml adds. */
+const WASM_OPT_FEATURES = ["--enable-simd", "--enable-bulk-memory", "--enable-sign-ext", "--enable-nontrapping-float-to-int", "--enable-mutable-globals", "--enable-multivalue", "--enable-reference-types"];
+
+/** The name `--crate` uses for the Box3D module, which tools/native/build-box3d.ts builds with Zig. */
+const BOX3D = "box3d";
+
+/** A repository-relative path with forward slashes, for messages. */
+const display = (path: string) => relative(REPO_ROOT, path).replaceAll("\\", "/");
+
+/** Characters of base64 per line in the generated module (whitespace is ignored when decoding). */
+const BASE64_LINE = 120;
+
+/** A command to run: an executable plus any leading arguments (a node script runs as `node script`). */
+interface Command {
+  /** Executable. */
+  file: string;
+  /** Arguments that precede the caller's. */
+  prefix: string[];
+}
+
+/** Run a command, inheriting stdio unless `capture`. */
+function run(command: Command, args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv; capture?: boolean } = {}): SpawnSyncReturns<string> {
+  return spawnSync(command.file, [...command.prefix, ...args], {
+    cwd: options.cwd,
+    env: options.env,
+    encoding: "utf8",
+    stdio: options.capture ? "pipe" : "inherit",
+  });
+}
+
+/** Whether `command --version` runs. */
+function works(command: Command, env?: NodeJS.ProcessEnv): boolean {
+  const result = run(command, ["--version"], { capture: true, env });
+  return !result.error && result.status === 0;
+}
+
+/** cargo from PATH, else the rustup default location (PATH is often not set up on Windows). */
+function findCargo(): Command | null {
+  const onPath: Command = { file: "cargo", prefix: [] };
+  if (works(onPath))
+    return onPath;
+
+  const local = join(process.env.CARGO_HOME ?? join(homedir(), ".cargo"), "bin", process.platform === "win32" ? "cargo.exe" : "cargo");
+  const installed: Command = { file: local, prefix: [] };
+  return existsSync(local) && works(installed) ? installed : null;
+}
+
+/** wasm-opt from the command line, $WASM_OPT, PATH or an npm-installed binaryen, or null. */
+function findWasmOpt(explicit: string | undefined): Command | null {
+  const asCommand = (file: string): Command => (file.endsWith(".js") || /node_modules[\\/]binaryen[\\/]bin[\\/]wasm-opt$/.test(file) ? { file: process.execPath, prefix: [file] } : { file, prefix: [] });
+  const candidates: Command[] = [];
+  if (explicit)
+    candidates.push(asCommand(explicit));
+  if (process.env.WASM_OPT)
+    candidates.push(asCommand(process.env.WASM_OPT));
+
+  candidates.push({ file: "wasm-opt", prefix: [] });
+  for (const local of [join(REPO_ROOT, "node_modules/binaryen/bin/wasm-opt"), join(REPO_ROOT, "node_modules/.bin/wasm-opt")])
+    if (existsSync(local))
+      candidates.push(asCommand(local));
+
+  return candidates.find((command) => works(command)) ?? null;
+}
+
+/** The generated TypeScript module for `crate`'s built `bytes`. */
+function moduleSource(crate: WasmCrate, bytes: Uint8Array, sourceHash: string): string {
+  const base64 = Buffer.from(bytes).toString("base64");
+  const lines: string[] = [];
+  for (let i = 0; i < base64.length; i += BASE64_LINE)
+    lines.push(base64.slice(i, i + BASE64_LINE));
+
+  const crateDir = display(crate.dir);
+  return `import type { EmbeddedWasm } from "@radian/engine";
+
+/**
+ * The \`${crate.name}\` crate (${crateDir}) compiled to WebAssembly, ${bytes.byteLength.toLocaleString("en-US")} bytes, embedded as base64.
+ * Generated by \`npm run build:wasm\`: edit the crate and rebuild rather than editing this file.
+ */
+const wasm: EmbeddedWasm = {
+  name: "${crate.name}",
+  size: ${bytes.byteLength},
+  sourceHash: "${sourceHash}",
+  base64: \`
+${lines.join("\n")}
+\`,
+};
+
+export default wasm;
+`;
+}
+
+/** Report stale or missing generated modules; true when everything is current. */
+function check(crates: WasmCrate[]): boolean {
+  let current = true;
+  for (const crate of crates) {
+    const expected = crateSourceHash(crate);
+    const recorded = recordedSourceHash(crate.modulePath);
+    const state = recorded === expected ? "up to date" : recorded ? "STALE (sources changed since the last build)" : "MISSING";
+    process.stdout.write(`${crate.name}: ${display(crate.modulePath)} ${state}\n`);
+    current &&= recorded === expected;
+  }
+
+  return current;
+}
+
+/** Build the crates and write their modules. */
+function build(crates: WasmCrate[], options: { optimize: boolean; wasmOpt: string | undefined }): void {
+  const cargo = findCargo();
+  if (!cargo)
+    throw new Error("cargo not found on PATH or in ~/.cargo/bin. Install Rust (rustup) with the wasm32-unknown-unknown target, or keep using the committed modules.");
+
+  // Cargo and the rustup proxies find rustc through PATH, which may not include ~/.cargo/bin.
+  const env = { ...process.env, PATH: `${dirname(cargo.file)}${delimiter}${process.env.PATH ?? ""}` };
+  const packages = crates.flatMap((crate) => ["-p", crate.name]);
+  const result = run(cargo, ["build", "--release", "--target", "wasm32-unknown-unknown", ...packages], { cwd: NATIVE_ROOT, env });
+  if (result.status !== 0)
+    throw new Error(`cargo build failed (exit ${result.status})`);
+
+  const wasmOpt = options.optimize ? findWasmOpt(options.wasmOpt) : null;
+  if (options.optimize && !wasmOpt)
+    process.stdout.write("wasm-opt not found (optional: the binaryen devDependency, PATH, or WASM_OPT); writing cargo's output as is.\n");
+
+  for (const crate of crates) {
+    const built = join(NATIVE_ROOT, "target", "wasm32-unknown-unknown", "release", `${crate.libName}.wasm`);
+    let bytes: Uint8Array = readFileSync(built);
+    const rawSize = bytes.byteLength;
+
+    if (wasmOpt) {
+      const scratch = join(tmpdir(), `vast-wasm-opt-${process.pid}-${crate.libName}.wasm`);
+      const optimized = run(wasmOpt, ["-O3", ...WASM_OPT_FEATURES, built, "-o", scratch], { env });
+      if (optimized.status !== 0)
+        throw new Error(`wasm-opt failed for ${crate.name} (exit ${optimized.status})`);
+
+      bytes = readFileSync(scratch);
+      rmSync(scratch, { force: true });
+    }
+
+    // Compiling here catches a module this Node cannot load before it is committed.
+    new WebAssembly.Module(bytes as Uint8Array<ArrayBuffer>);
+
+    mkdirSync(dirname(crate.modulePath), { recursive: true });
+    writeFileSync(crate.modulePath, moduleSource(crate, bytes, crateSourceHash(crate)));
+    const sizes = wasmOpt ? `${rawSize} -> ${bytes.byteLength} bytes (wasm-opt)` : `${bytes.byteLength} bytes`;
+    process.stdout.write(`${crate.name}: ${sizes} -> ${display(crate.modulePath)}\n`);
+  }
+}
+
+/** Whether Box3D's committed module matches its sources (tools/native/build-box3d.ts owns the hash). */
+function box3dCurrent(): boolean {
+  return recordedBox3dHash() === box3dSourceHash();
+}
+
+/** Run tools/native/build-box3d.ts with the same tsx loader and the given flags. */
+function buildBox3d(args: string[]): void {
+  const script = join(dirname(fileURLToPath(import.meta.url)), "build-box3d.ts");
+  const result = spawnSync(process.execPath, [...process.execArgv, script, ...args], { stdio: "inherit" });
+  if (result.status !== 0)
+    throw new Error(`build-box3d failed (exit ${result.status})`);
+}
+
+/** Parse the command line and build or check. */
+function main(): void {
+  const { values: args } = parseArgs({
+    strict: true,
+    options: {
+      crate: { type: "string", multiple: true },
+      check: { type: "boolean", default: false },
+      "no-opt": { type: "boolean", default: false },
+      "wasm-opt": { type: "string" },
+    },
+  });
+
+  const requested = args.crate ?? [];
+  const all = findWasmCrates();
+  const crates = requested.length ? all.filter((crate) => requested.includes(crate.name)) : all;
+  const withBox3d = requested.length === 0 || requested.includes(BOX3D);
+  const unknown = requested.filter((name) => name !== BOX3D && !all.some((crate) => crate.name === name));
+  if (unknown.length > 0)
+    throw new Error(`No wasm crate named ${unknown.join(", ")} (known: ${[...all.map((crate) => crate.name), BOX3D].join(", ")})`);
+
+  if (args.check) {
+    let current = crates.length === 0 || check(crates);
+    if (withBox3d) {
+      process.stdout.write(`${BOX3D}: ${box3dCurrent() ? "up to date" : "STALE or MISSING (run npm run build:box3d)"}\n`);
+      current &&= box3dCurrent();
+    }
+
+    if (!current) {
+      process.stdout.write("Run `npm run build:wasm` and commit the regenerated modules.\n");
+      process.exit(1);
+    }
+
+    return;
+  }
+
+  if (crates.length > 0)
+    build(crates, { optimize: !args["no-opt"], wasmOpt: args["wasm-opt"] });
+
+  // Box3D needs Zig, so a plain build only rebuilds it when its sources changed; --crate box3d always does.
+  if (withBox3d && (requested.includes(BOX3D) || !box3dCurrent())) {
+    buildBox3d([...(args["no-opt"] ? ["--no-opt"] : []), ...(args["wasm-opt"] ? ["--wasm-opt", args["wasm-opt"]] : [])]);
+  } else if (withBox3d) {
+    process.stdout.write(`${BOX3D}: up to date (npm run build:wasm -- --crate box3d to rebuild anyway)\n`);
+  }
+}
+
+main();

@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "outDir": "node_modules/.tsc/render-tests"
+  },
+  "include": [
+    "packages/engine/src/render/shader-*.test.ts",
+    "packages/engine/src/render/codecs/*.test.ts",
+    "packages/engine/src/render/spatial-tree.test.ts",
+    "packages/engine/src/render/draw-bins.test.ts",
+    "packages/engine/src/render/transform-buffer.test.ts",
+    "packages/engine/src/render/upload-budget.test.ts",
+    "packages/engine/src/render/transient-pool.test.ts",
+    "packages/engine/src/render/shadow-cache.test.ts",
+    "packages/engine/src/render/light-binner.test.ts",
+    "packages/engine/src/render/pipeline-manifest.test.ts",
+    "packages/engine/src/render/screen-space.test.ts",
+    "packages/engine/src/render/pipeline-cache.test.ts",
+    "packages/engine/src/render/texture-staging.test.ts",
+    "packages/engine/src/render/particles/*.test.ts"
+  ],
+  "exclude": [],
+  "references": [{ "path": "./tsconfig.web.json" }]
+}

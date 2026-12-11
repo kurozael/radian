@@ -1,0 +1,696 @@
+/*
+ * The boot and download screen, inlined into index.html by @vast/build. Full-screen artwork under an atmospheric
+ * vignette, brand top left, release note bottom left, and a sharp obsidian-glass progress card bottom right with
+ * fixed, scannable telemetry (downloaded / total, transfer speed, and ETA). Colours and font come from the project's
+ * LoadingScreen settings as --vb-* variables on the root.
+ */
+/* Keep the root, body and top-layer backdrop full-bleed dark during browser fullscreen transitions (notably Firefox). */
+html:fullscreen,
+html:fullscreen body,
+:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background-color: #050608 !important;
+}
+
+html::backdrop,
+:fullscreen::backdrop {
+  background-color: #050608 !important;
+}
+
+.vb {
+  --u: max(0.6px, calc(100vh / 1080));
+  --vb-bg: #05070c;
+  --vb-text: #eef1f6;
+  --vb-secondary: #8b93a3;
+  --vb-accent: #7ed0f4;
+  --vb-accent-deep: #2c709e;
+  --vb-card: rgba(11, 15, 23, 0.9);
+  --vb-danger: #ff6b6b;
+  --vb-font: system-ui, "Segoe UI", sans-serif;
+  --vb-gutter: max(18px, calc(56 * var(--u)));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483000;
+  overflow: hidden;
+  background-color: var(--vb-bg);
+  color: var(--vb-text);
+  font-family: var(--vb-font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+
+.vb *,
+.vb *::before,
+.vb *::after {
+  box-sizing: border-box;
+}
+
+.vb[hidden],
+.vb [hidden] {
+  display: none !important;
+}
+
+/* Clean fade-out when the game's first view is resident. */
+.vb.vb-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vb.vb-hidden .vb-corner,
+.vb.vb-hidden .vb-publisher,
+.vb.vb-hidden .vb-footer {
+  opacity: 0;
+  transition: opacity 0.14s ease-out;
+}
+
+.vb-bg {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(1.06);
+  transition: opacity 1.2s ease-out, filter 1.2s ease-out;
+}
+
+.vb-bg.vb-in {
+  opacity: 1;
+  filter: blur(0);
+  animation: vb-zoom 22s linear forwards;
+}
+
+.vb-scrim {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--vb-bg) 56%, transparent) 0%, transparent 22%, transparent 62%, color-mix(in srgb, var(--vb-bg) 82%, transparent) 100%),
+    radial-gradient(color-mix(in srgb, var(--vb-bg) 0%, transparent) 46%, color-mix(in srgb, var(--vb-bg) 26%, transparent) 78%, color-mix(in srgb, var(--vb-bg) 68%, transparent) 100%);
+}
+
+.vb-corner {
+  position: absolute;
+  top: var(--vb-gutter);
+  left: var(--vb-gutter);
+  right: var(--vb-gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vb-game {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+}
+
+.vb-game-icon {
+  flex-shrink: 0;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: 2px;
+  background-size: cover;
+  background-position: center;
+  background-color: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.vb-game-text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.vb-logo {
+  display: block;
+  height: calc(46 * var(--u));
+  width: auto;
+  max-width: min(60vw, calc(420 * var(--u)));
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.8));
+}
+
+.vb-title {
+  font-size: calc(26 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.vb-org {
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vb-secondary);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* The publisher's credit: small and quiet at the bottom centre, brightening when hovered or focused. */
+.vb-publisher {
+  position: absolute;
+  left: 50%;
+  bottom: var(--vb-gutter);
+  transform: translateX(-50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding: calc(6 * var(--u)) calc(10 * var(--u));
+  color: var(--vb-secondary);
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 0.2s ease-out;
+}
+
+a.vb-publisher:hover,
+a.vb-publisher:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+a.vb-publisher:focus-visible {
+  box-shadow: 0 0 0 1px var(--vb-accent);
+}
+
+.vb-publisher-logo {
+  display: block;
+  height: calc(32 * var(--u));
+  min-height: 22px;
+  width: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.vb-publisher-name {
+  font-size: max(10px, calc(11 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vb-footer {
+  position: absolute;
+  left: var(--vb-gutter);
+  right: var(--vb-gutter);
+  bottom: var(--vb-gutter);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(32 * var(--u));
+}
+
+.vb-grow {
+  flex-grow: 1;
+}
+
+.vb-news {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: calc(460 * var(--u));
+  padding-left: calc(14 * var(--u));
+  border-left: 2px solid color-mix(in srgb, var(--vb-accent) 45%, transparent);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.vb-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vb-accent);
+}
+
+.vb-headline {
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.vb-body {
+  font-size: calc(13 * var(--u));
+  line-height: 1.5;
+  color: var(--vb-secondary);
+}
+
+.vb-icon {
+  flex-shrink: 0;
+  width: 1.12em;
+  height: 1.12em;
+  fill: currentColor;
+}
+
+/* Machined telemetry progress card: crisp square corners, corner L-reticles, accent notch, fixed telemetry. */
+.vb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: calc(12 * var(--u));
+  width: min(calc(500 * var(--u)), calc(100vw - 2 * var(--vb-gutter)));
+  padding: calc(18 * var(--u)) calc(22 * var(--u));
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--vb-text) 16%, transparent);
+  border-left: 3px solid var(--vb-accent);
+  background-color: var(--vb-card);
+  background-image:
+    linear-gradient(to left, color-mix(in srgb, var(--vb-accent) 68%, transparent), color-mix(in srgb, var(--vb-accent) 68%, transparent)),
+    linear-gradient(to bottom, color-mix(in srgb, var(--vb-accent) 68%, transparent), color-mix(in srgb, var(--vb-accent) 68%, transparent)),
+    linear-gradient(to left, color-mix(in srgb, var(--vb-accent) 68%, transparent), color-mix(in srgb, var(--vb-accent) 68%, transparent)),
+    linear-gradient(to top, color-mix(in srgb, var(--vb-accent) 68%, transparent), color-mix(in srgb, var(--vb-accent) 68%, transparent)),
+    linear-gradient(180deg, rgba(255, 248, 236, 0.03), rgba(0, 0, 0, 0.24));
+  background-size:
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    100% 100%;
+  background-position:
+    top right, top right,
+    bottom right, bottom right,
+    center;
+  background-repeat: no-repeat;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.68), inset 0 1px 0 color-mix(in srgb, var(--vb-text) 8%, transparent);
+  overflow: hidden;
+  transition: border-color 0.35s ease-out, box-shadow 0.35s ease-out;
+}
+
+.vb-head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  min-height: calc(36 * var(--u));
+}
+
+.vb-head-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vb-status-row {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+}
+
+.vb-pip {
+  flex-shrink: 0;
+  width: max(6px, calc(7 * var(--u)));
+  height: max(6px, calc(7 * var(--u)));
+  background-color: var(--vb-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--vb-accent) 75%, transparent);
+  animation: vb-pip-pulse 1.5s ease-in-out infinite;
+}
+
+.vb-status {
+  display: block;
+  max-width: 100%;
+  font-size: calc(13.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vb-detail {
+  display: block;
+  max-width: 100%;
+  font-size: calc(12 * var(--u));
+  font-weight: 500;
+  color: var(--vb-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: calc(16 * var(--u));
+}
+
+.vb-percent {
+  flex-shrink: 0;
+  min-width: calc(56 * var(--u));
+  text-align: right;
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--vb-accent);
+}
+
+.vb-done-badge {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  font-size: calc(13 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vb-accent);
+}
+
+/* Unified sharp precision progress track. */
+.vb-track {
+  position: relative;
+  display: flex;
+  gap: 0;
+  height: max(5px, calc(6 * var(--u)));
+  border-radius: 1px;
+  background-color: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.vb-track.vb-busy {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Indeterminate sweep when the step has no measurable byte total yet (compositor-thread transform so it never freezes). */
+.vb-track:not(.vb-busy)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background-image: linear-gradient(90deg, transparent, var(--vb-accent-deep) 22%, var(--vb-accent) 55%, color-mix(in srgb, #ffffff 35%, var(--vb-accent)) 74%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--vb-accent) 55%, transparent);
+  transform: translateX(-100%);
+  animation: vb-sweep 1.25s ease-in-out infinite;
+}
+
+.vb-segment {
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  height: 100%;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.vb-fill {
+  position: relative;
+  height: 100%;
+  width: 0;
+  overflow: hidden;
+  background-image: linear-gradient(180deg, color-mix(in srgb, #ffffff 22%, var(--vb-accent)), var(--vb-accent) 55%, var(--vb-accent-deep));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--vb-accent) 45%, transparent);
+  transition: width 0.24s ease-out;
+}
+
+.vb-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 32%;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0));
+  transform: translateX(-100%);
+  animation: vb-shine 1.35s ease-in-out infinite;
+}
+
+.vb-segment.vb-done .vb-shine {
+  display: none;
+}
+
+/* Rock-steady telemetry bar: downloaded / total on left, speed and ETA aligned cleanly on right. */
+.vb-markers {
+  display: none;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding-top: calc(2 * var(--u));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: calc(11.5 * var(--u));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--vb-secondary);
+}
+
+.vb-markers.vb-active {
+  display: flex;
+}
+
+.vb-bytes {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  white-space: nowrap;
+}
+
+.vb-bytes .vb-icon {
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  color: var(--vb-accent);
+}
+
+.vb-received {
+  color: var(--vb-text);
+  font-weight: 600;
+}
+
+.vb-slash {
+  opacity: 0.4;
+}
+
+.vb-total {
+  color: var(--vb-secondary);
+}
+
+.vb-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  white-space: nowrap;
+}
+
+.vb-stat .vb-icon,
+.vb-eta .vb-icon {
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  color: var(--vb-secondary);
+  opacity: 0.85;
+}
+
+.vb-speed .vb-num {
+  color: var(--vb-text);
+  font-weight: 600;
+}
+
+.vb-speed .vb-unit {
+  font-weight: 500;
+  color: var(--vb-secondary);
+}
+
+.vb-eta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+  white-space: nowrap;
+  color: var(--vb-secondary);
+}
+
+.vb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(10 * var(--u));
+}
+
+.vb-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: max(30px, calc(32 * var(--u)));
+  padding: 0 calc(16 * var(--u)) 0 calc(12 * var(--u));
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--vb-accent) 45%, transparent);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--vb-accent) 22%, transparent), color-mix(in srgb, var(--vb-accent) 10%, transparent));
+  background-color: transparent;
+  color: var(--vb-accent);
+  font: inherit;
+  font-size: max(11px, calc(12 * var(--u)));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.vb-retry:hover,
+.vb-retry:focus-visible {
+  border-color: var(--vb-accent);
+  background-color: color-mix(in srgb, var(--vb-accent) 20%, transparent);
+  color: #fff;
+  outline: none;
+}
+
+.vb-error-detail {
+  padding: calc(8 * var(--u)) calc(10 * var(--u));
+  background-color: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: calc(11 * var(--u));
+  color: var(--vb-secondary);
+  word-break: break-word;
+  max-height: 5em;
+  overflow: hidden;
+}
+
+.vb-error-detail:empty {
+  display: none;
+}
+
+/* Error state: crisp danger left border, clear wrapped guidance, technical detail tucked cleanly below. */
+.vb.vb-failed .vb-card {
+  border-color: rgba(255, 255, 255, 0.09);
+  border-top-color: color-mix(in srgb, var(--vb-danger) 55%, transparent);
+  border-left: 2px solid var(--vb-danger);
+}
+
+.vb.vb-failed .vb-pip {
+  background-color: var(--vb-danger);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--vb-danger) 80%, transparent);
+  animation: none;
+}
+
+.vb.vb-failed .vb-status {
+  color: var(--vb-danger);
+  white-space: normal;
+}
+
+.vb.vb-failed .vb-detail {
+  white-space: normal;
+  padding-left: 0;
+  margin-top: calc(4 * var(--u));
+  font-size: calc(13 * var(--u));
+  line-height: 1.5;
+  color: var(--vb-text);
+}
+
+.vb.vb-failed .vb-track,
+.vb.vb-failed .vb-markers {
+  display: none;
+}
+
+/* Finished: steady illuminated border and crisp check badge before the screen fades out. */
+.vb-card.vb-complete {
+  border-top-color: var(--vb-accent);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--vb-accent) 26%, transparent), 0 20px 54px rgba(0, 0, 0, 0.58);
+}
+
+.vb-card.vb-complete .vb-pip {
+  animation: none;
+  opacity: 1;
+}
+
+.vb-card.vb-complete .vb-percent {
+  display: none;
+}
+
+.vb-card.vb-complete .vb-done-badge {
+  display: flex;
+  animation: vb-pop 0.35s ease-out;
+}
+
+.vb-card.vb-complete .vb-shine {
+  display: none;
+}
+
+/* Where the bottom centre is taken by the card, the credit moves to the top right. */
+@media (max-width: 1100px) {
+  .vb-publisher {
+    left: auto;
+    right: var(--vb-gutter);
+    top: var(--vb-gutter);
+    bottom: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .vb {
+    --vb-gutter: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+
+  .vb-news,
+  .vb-grow {
+    display: none;
+  }
+
+  .vb-footer {
+    gap: 0;
+    justify-content: center;
+  }
+
+  .vb-card {
+    width: min(100%, 420px);
+    min-width: 0;
+  }
+}
+
+@media (max-height: 520px) {
+  .vb {
+    --vb-gutter: 14px;
+  }
+
+  .vb-news {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-bg.vb-in,
+  .vb-pip,
+  .vb-shine,
+  .vb-track:not(.vb-busy)::after {
+    animation: none;
+  }
+}
+
+@keyframes vb-zoom {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes vb-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(265%); }
+}
+
+@keyframes vb-pip-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes vb-shine {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(415%); }
+}
+
+@keyframes vb-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1); }
+}

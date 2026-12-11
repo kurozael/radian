@@ -1,0 +1,812 @@
+/*
+ * the engine UI base stylesheet, for the browser.
+ *
+ * Engine draws panels with its own renderer and its own flexbox layout: no user-agent styles, every element a flex
+ * row (flex-shrink 1 and min-size 0, the engine's defaults), `position: static` with CSS containing blocks (an absolute
+ * child is placed against its nearest positioned ancestor, measured in the engine 26.11), borders solid white by default,
+ * and only elements styled `pointer-events: all` taking the mouse. The reset below reproduces that inside UI roots
+ * at zero specificity (`:where`), so every game rule wins over it the way it does in the engine. The rest ports the engine's
+ * core `rootpanel.scss` and the controls' inline stylesheets, with the runtime's pseudo-class classes
+ * (`.sb-hover`, `.sb-intro`...) in place of the engine's pseudo-classes.
+ */
+
+@font-face { font-family: "Material Icons"; font-style: normal; font-weight: 400; font-display: block; src: url("./fonts/MaterialIcons-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 300; font-display: swap; src: url("./fonts/Roboto-Light.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/Roboto-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: italic; font-weight: 400; font-display: swap; src: url("./fonts/Roboto-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/Roboto-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/Roboto-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 900; font-display: swap; src: url("./fonts/Roboto-Black.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/Inter-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/Inter-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/Inter-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/Inter-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/Poppins-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/Poppins-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/Poppins-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/Poppins-Bold.ttf") format("truetype"); }
+
+/* `sound-in` / `sound-out` apply to the element they are declared on only. */
+@property --sb-sound-in { syntax: "*"; inherits: false; }
+@property --sb-sound-out { syntax: "*"; inherits: false; }
+@property --sb-tint { syntax: "*"; inherits: false; }
+@property --sb-z { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-icon-font { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+/*
+ * Engine layout flags (see "engine layout" below). The stylesheet dialect writes them beside the declaration they
+ * describe (`css/panel-css.ts`, `layoutFlags`): a fixed or percentage width or height, a fixed maximum, absolute
+ * positioning, which offsets are set, column direction. The rest are computed per panel from those.
+ */
+@property --sb-wlen { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-wpct { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-hlen { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-hpct { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-wmax { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-hmax { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-abs { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-col { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-l { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-r { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-t { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-b { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-pmcw { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-pmch { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-pcol { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-absmc { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-mcw { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-mch { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-mcmain { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --sb-fb { syntax: "*"; inherits: false; }
+
+:root {
+  --sb-safe-top: env(safe-area-inset-top, 0px);
+  --sb-safe-right: env(safe-area-inset-right, 0px);
+  --sb-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sb-safe-left: env(safe-area-inset-left, 0px);
+  --sb-keyboard-inset-px: 0px;
+}
+
+/* A root panel: the top of a ScreenPanel or WorldPanel tree. */
+.vast-ui-root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: Roboto, sans-serif;
+  --sb-font-lh: 1.2002;
+  --sb-scale: 1;
+  --sb-safe-top: calc(env(safe-area-inset-top, 0px) / var(--sb-scale, 1));
+  --sb-safe-right: calc(env(safe-area-inset-right, 0px) / var(--sb-scale, 1));
+  --sb-safe-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--sb-scale, 1));
+  --sb-safe-left: calc(env(safe-area-inset-left, 0px) / var(--sb-scale, 1));
+  --sb-keyboard-inset: calc(var(--sb-keyboard-inset-px, 0px) / var(--sb-scale, 1));
+  font-size: 13px;
+  font-weight: 400;
+  color: white;
+  line-height: calc(var(--sb-lh, 1em) * var(--sb-font-lh, 1.2));
+  text-align: left;
+  white-space: normal;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.vast-ui-root.sb-touch input,
+.vast-ui-root.sb-touch textarea,
+.vast-ui-root.sb-touch .textentry .content-label {
+  touch-action: manipulation;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Native momentum scrolling on vertically scrollable lists & panes on touchscreens. */
+.vast-ui-root.sb-touch [style*="overflow-y: scroll"],
+.vast-ui-root.sb-touch [style*="overflow-y: auto"],
+.vast-ui-root.sb-touch [data-sb-scroll="y"],
+.vast-ui-root.sb-touch .sb-scroll-y,
+.vast-ui-root.sb-touch .rows,
+.vast-ui-root.sb-touch .messages,
+.vast-ui-root.sb-touch .list,
+.vast-ui-root.sb-touch .scroll,
+.vast-ui-root.sb-touch .body,
+.vast-ui-root.sb-touch .panel-body,
+.vast-ui-root.sb-touch .window-body,
+.vast-ui-root.sb-touch .cs-panel,
+.vast-ui-root.sb-touch .cs-create-body,
+.vast-ui-root.sb-touch .textentry.is-multiline,
+.vast-ui-root.sb-touch.sb-landscape-compact sidebar {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Native momentum scrolling on horizontally scrollable strips (portrait nav dock, tabs, carousels). */
+.vast-ui-root.sb-touch [style*="overflow-x: scroll"],
+.vast-ui-root.sb-touch [style*="overflow-x: auto"],
+.vast-ui-root.sb-touch [data-sb-scroll="x"],
+.vast-ui-root.sb-touch .sb-scroll-x,
+.vast-ui-root.sb-touch .h-scroll,
+.vast-ui-root.sb-touch .tabs,
+.vast-ui-root.sb-touch.sb-portrait sidebar {
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Native 2D scrolling on overflow: scroll/auto containers and popups. */
+.vast-ui-root.sb-touch [style*="overflow: scroll"],
+.vast-ui-root.sb-touch [style*="overflow: auto"],
+.vast-ui-root.sb-touch [data-sb-scroll="xy"],
+.vast-ui-root.sb-touch .sb-scroll-xy,
+.vast-ui-root.sb-touch .scroll-xy,
+.vast-ui-root.sb-touch .popup-panel {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Interactive 3D scene panels (Galaxy Map, previews) own 1-finger orbit and 2-finger pinch. */
+.vast-ui-root.sb-touch .vast-scene-panel {
+  touch-action: none;
+}
+
+.vast-ui-root:not(.vast-world-panel) {
+  overflow: hidden;
+}
+
+/*
+ * No user-agent styles, Yoga's flex defaults, solid white borders. SVG content keeps its own presentation. Every panel
+ * is its own stacking context: engine draws a panel's children after it, ordered among themselves by sibling index
+ * plus z-index (`Panel.SortRenderChildren`, `GetRenderOrderIndex`; stylesheet z-index arrives as `--sb-z`), so a
+ * z-index only ever moves a panel among its siblings, never out of its parent (a window's z-index of 1400 does not
+ * cover a drag ghost in another component's tree), and a small z-index can still lose to a later sibling. A line is the
+ * font's natural height (ascent, descent and gap, `--sb-font-lh` from each `font-family`) times the engine line-height
+ * (`--sb-lh`, 1em for `normal`), recomputed on every panel so the multiplier follows each panel's own font and size,
+ * as the engine's text layout does; the browser's `normal` would round the ascent and descent to whole pixels.
+ */
+:where(.vast-ui-root *:not(svg *)) {
+  all: unset;
+  isolation: isolate;
+  line-height: calc(var(--sb-lh, 1em) * var(--sb-font-lh, 1.2));
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  border: 0 solid white;
+  text-overflow: inherit;
+  /* Fallback for browsers without CSS sibling-index() (Chromium <138 / Electron 35, Firefox, Safari) so --sb-z still applies. */
+  z-index: var(--sb-z);
+  --sb-absmc: calc(var(--sb-abs) * (1 - var(--sb-wlen)) * (1 - var(--sb-wpct)) * (1 - var(--sb-l) * var(--sb-r)));
+  --sb-mcw: calc((1 - var(--sb-wlen)) * (var(--sb-absmc) * (1 - var(--sb-pcol)) + (1 - var(--sb-abs)) * (1 - var(--sb-wmax)) * var(--sb-pmcw)));
+  --sb-mch: calc((1 - var(--sb-hlen)) * (var(--sb-abs) * (1 - var(--sb-hpct)) * (1 - var(--sb-t) * var(--sb-b)) + (1 - var(--sb-abs)) * (1 - var(--sb-hmax)) * var(--sb-pmch)));
+  --sb-mcmain: calc(var(--sb-col) * var(--sb-mch) + (1 - var(--sb-col)) * var(--sb-mcw));
+  width: if(style(--sb-absmc: 1): if(style(--sb-pcol: 1): calc-size(max-content, min(size, 100%)); else: max-content); else: auto);
+}
+
+@supports (z-index: calc(sibling-index() + 1)) {
+  :where(.vast-ui-root *:not(svg *)) {
+    z-index: calc(sibling-index() + var(--sb-z));
+  }
+}
+
+/*
+ * Engine layout. the engine's flexbox (Sandbox.Layout, a port of Yoga) differs from the browser's in two ways panels rely on:
+ *
+ * - An absolutely positioned panel with no width (and not both `left` and `right`) is measured at its max-content
+ *   width when its parent is a row, and at most its containing block's width when the parent is a column
+ *   (`AbsoluteLayout`). Its own `left` never narrows it, where the browser's shrink-to-fit would wrap or squeeze a
+ *   menu opened near the right edge down to its min-width before `OnLayout` clamps it back on screen. Such a panel
+ *   gets `width: max-content` (`--sb-absmc`).
+ * - A flex item's explicit basis (`flex: 1` is a basis of 0) is used only if its container's main size was known when
+ *   the item was first measured. When the container is sized from its content, Yoga first measures it with no size
+ *   (max-content), which stores the item's content size as its basis (`ComputedFlexBasis`), and later passes keep
+ *   that value. So the `flex: 1` columns of a content-sized window split its width in proportion to their content
+ *   plus equal shares of the rest, not into equal thirds. `--sb-mcw` / `--sb-mch` mark panels engine measures that
+ *   way: absolutely positioned and auto sized as above, or auto sized (no fixed size or maximum) inside one. The
+ *   items of such a container get `--sb-fb: auto`, which the dialect's `var(--sb-fb, basis)` picks up.
+ *
+ * The parent's flags reach its children through style container queries (every element is a style container).
+ */
+@container style(--sb-mcw: 1) {
+  :where(.vast-ui-root *) { --sb-pmcw: 1; }
+}
+
+@container style(--sb-mch: 1) {
+  :where(.vast-ui-root *) { --sb-pmch: 1; }
+}
+
+@container style(--sb-col: 1) {
+  :where(.vast-ui-root *) { --sb-pcol: 1; }
+}
+
+@container style(--sb-mcmain: 1) {
+  :where(.vast-ui-root *) { --sb-fb: auto; }
+}
+
+/* Frontier Avionics thin scrollbars on desktop; Firefox uses standard properties while WebKit/Blink uses ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  :where(.vast-ui-root *:not(svg *)) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(223, 166, 86, 0.32) rgba(6, 6, 10, 0.35);
+  }
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar-track {
+  background: rgba(6, 6, 10, 0.35);
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar-thumb {
+  background: rgba(223, 166, 86, 0.30);
+  border-radius: 3px;
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 166, 86, 0.58);
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:where(.vast-ui-root *:not(svg *))::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Hide scrollbars on touch/mobile roots (drag scrolling) and compact horizontal tab/pill strips. */
+.vast-ui-root.sb-touch *:not(svg *),
+.vast-ui-root.sb-mobile *:not(svg *),
+.vast-ui-root .sb-no-scrollbar,
+.vast-ui-root .tabs,
+.vast-ui-root .storage-tabs,
+.vast-ui-root .h-scroll {
+  scrollbar-width: none;
+}
+
+.vast-ui-root.sb-touch *:not(svg *)::-webkit-scrollbar,
+.vast-ui-root.sb-mobile *:not(svg *)::-webkit-scrollbar,
+.vast-ui-root .sb-no-scrollbar::-webkit-scrollbar,
+.vast-ui-root .tabs::-webkit-scrollbar,
+.vast-ui-root .storage-tabs::-webkit-scrollbar,
+.vast-ui-root .h-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Engine hit-tests only panels it draws: an opacity-0 panel (no transition running) and everything in it never takes
+ * the mouse, whatever their pointer-events. The UI system marks such a panel `sb-invisible` when the pointer finds it.
+ */
+.vast-ui-root .sb-invisible,
+.vast-ui-root .sb-invisible * {
+  pointer-events: none !important;
+}
+
+/*
+ * Labels lay their text out like the engine's measured text; a label under `text-overflow: ellipsis` becomes a block so the
+ * ellipsis can show. engine places a label's text in its box by text-align alone (the flex properties do not move it),
+ * so the text run is justified by the inherited text-align (`--sb-text-justify`, set with every text-align) and the
+ * label's own flex direction, wrapping and gap are pinned. engine rounds a label's measured text width and height up
+ * to whole screen pixels (`TextBlock.Measure`, which lays out at the scaled font size), which adds up along a row of
+ * one-word labels; `calc-size()` rounds the auto size the same way, to `--sb-px` (one screen pixel in layout pixels,
+ * written by the root panel), so a 720p screen rounds to 1.5 layout pixels. A stylesheet size still wins, and
+ * stretching still applies; an auto-sized absolute label rounds its max-content width, see "engine layout".
+ */
+:where(.vast-ui-root .label) {
+  display: var(--sb-label-display, flex);
+  overflow: var(--sb-label-overflow, visible);
+  width: calc-size(auto, round(up, size, var(--sb-px, 1px)));
+  width: if(style(--sb-absmc: 1): if(style(--sb-pcol: 1): calc-size(max-content, min(round(up, size, var(--sb-px, 1px)), 100%)); else: calc-size(max-content, round(up, size, var(--sb-px, 1px)))); else: calc-size(auto, round(up, size, var(--sb-px, 1px))));
+  height: calc-size(auto, round(up, size, var(--sb-px, 1px)));
+  justify-content: var(--sb-text-justify, flex-start) !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+}
+
+/*
+ * A label's text sits in an `<sb-text>` run one screen pixel wider than the label: engine lays text out at the box width
+ * plus one (`TextBlock.Measure` sets MaxWidth = width + 1), so a line up to a pixel longer than its box overflows instead
+ * of wrapping. The percentage width is ignored while the label sizes to its content, so the run never widens the
+ * label itself; in a block (ellipsis or rich) label it is plain inline text.
+ */
+:where(.vast-ui-root .label > sb-text) {
+  display: inline;
+  width: calc(100% + var(--sb-px, 1px));
+  flex-shrink: 0;
+  isolation: auto;
+  font-feature-settings: if(style(--sb-icon-font: 1): "liga"; else: inherit);
+  text-transform: if(style(--sb-icon-font: 1): lowercase; else: inherit);
+  letter-spacing: if(style(--sb-icon-font: 1): 0px; else: inherit);
+}
+
+/*
+ * Text weight on Chromium for Windows (roots marked `sb-text-mask` by RootPanel). engine draws glyphs at their exact
+ * unhinted coverage; DirectWrite boosts the contrast of light text so its 7-12px UI text reads about a quarter
+ * heavier. Painting the text colour through the glyph mask (background-clip: text) skips that boost but comes out
+ * lighter than engine, so the regular glyphs go over it at 45% opacity, which matches the measured stroke weight of
+ * the engine captures. A text shadow is painted over the fill, so it is drawn as the matching drop-shadow filter
+ * instead (`--sb-text-shadow`, from the stylesheet dialect), under the glyphs. A stroked label keeps the plain paint,
+ * as its stroke would cover the masked glyphs (`--sb-text-stroke`), and so do rich labels, whose differently
+ * coloured runs the mask would paint in the label's colour.
+ */
+:where(.vast-ui-root.sb-text-mask :not(.sb-rich) > sb-text) {
+  background-color: if(style(--sb-text-stroke: 1): transparent; else: currentColor);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: if(style(--sb-text-stroke: 1): currentColor; else: rgb(from currentColor r g b / calc(alpha * 0.45)));
+  text-shadow: none;
+  filter: var(--sb-text-shadow, none);
+}
+
+/* Rich text: the markup inside a rich label lays out inline, styled only by the stylesheets, as in the engine. */
+:where(.vast-ui-root .sb-rich *) {
+  display: inline;
+}
+
+:where(.vast-ui-root .sb-rich) {
+  display: block;
+}
+
+:where(.vast-ui-root img) {
+  object-fit: fill;
+}
+
+/* Material Icons ligatures (engine `IconPanel, i` in rootpanel.scss and IconPanel's inline sheet). */
+:where(.vast-ui-root) iconpanel,
+:where(.vast-ui-root) icon,
+:where(.vast-ui-root) i {
+  font-family: "Material Icons";
+  --sb-font-lh: 1;
+  --sb-icon-font: 1;
+  font-feature-settings: "liga";
+  text-transform: lowercase;
+  letter-spacing: 0px;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Button (its inline stylesheet). */
+:where(.vast-ui-root) button {
+  cursor: pointer;
+}
+
+:where(.vast-ui-root) .button {
+  position: relative;
+}
+
+:where(.vast-ui-root) .button > .button-right-column {
+  flex-direction: column;
+  --sb-col: 1;
+}
+
+:where(.vast-ui-root) .button > .icon-texture {
+  width: 1em;
+  height: 1em;
+  --sb-wlen: 1;
+  --sb-hlen: 1;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Tooltips. */
+:where(.vast-ui-root) .tooltip {
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(85, 85, 85, 0.1);
+  padding: 10px;
+  border-radius: 4px;
+  color: white;
+  font-family: Inter;
+  --sb-font-lh: 1.2102;
+  font-weight: bold;
+  transition: opacity 0.09s ease;
+  opacity: 1;
+  margin: 0px;
+}
+
+:where(.vast-ui-root) .tooltip.sb-intro,
+:where(.vast-ui-root) .tooltip.sb-outro {
+  opacity: 0;
+}
+
+/* Text entry. */
+:where(.vast-ui-root) .textentry {
+  cursor: text;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  flex-direction: row;
+  position: relative;
+  padding: 10px;
+}
+
+:where(.vast-ui-root) .textentry.disabled {
+  cursor: default;
+}
+
+:where(.vast-ui-root) .textentry.is-multiline {
+  align-items: flex-start;
+  white-space: normal;
+  overflow-y: auto;
+}
+
+:where(.vast-ui-root) .textentry .content-label,
+:where(.vast-ui-root) .textentry .placeholder {
+  flex-grow: 1;
+}
+
+:where(.vast-ui-root) .textentry .placeholder {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+:where(.vast-ui-root) .textentry .content-label {
+  order: 1;
+  overflow: hidden;
+  flex-shrink: 1;
+  min-width: 0;
+  white-space: pre;
+  color: inherit;
+  caret-color: currentcolor;
+  pointer-events: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: inherit;
+}
+
+:where(.vast-ui-root) .textentry.is-multiline .content-label {
+  white-space: pre-wrap;
+  resize: none;
+}
+
+/*
+ * The placeholder sits where the text would, under the native field: engine shows it in the growing content label, so
+ * it covers the entry's content box (its padding) and lays its text out at the entry's text-align and align-items.
+ */
+:where(.vast-ui-root) .textentry > .placeholder {
+  position: absolute;
+  inset: 0;
+  --sb-abs: 1;
+  --sb-l: 1;
+  --sb-r: 1;
+  --sb-t: 1;
+  --sb-b: 1;
+  padding: inherit;
+  align-items: inherit;
+  order: 0;
+}
+
+:where(.vast-ui-root) .textentry.invalid {
+  box-shadow: 0px 0px 1px 2px #f8356b;
+}
+
+/* Check box. */
+:where(.vast-ui-root) .checkbox {
+  cursor: pointer;
+  align-items: center;
+}
+
+:where(.vast-ui-root) .checkbox > .checkmark {
+  color: transparent;
+}
+
+:where(.vast-ui-root) .checkbox.checked > .checkmark {
+  color: inherit;
+}
+
+/* Slider (SliderControl's inline stylesheet). */
+:where(.vast-ui-root) .slidercontrol {
+  flex-direction: row;
+  min-width: 50px;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  gap: 8px;
+  flex-grow: 1;
+  align-items: center;
+  pointer-events: all;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner {
+  flex-direction: column;
+  --sb-col: 1;
+  flex-shrink: 1;
+  flex-grow: 1;
+  min-height: 24px;
+  justify-content: center;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner > .values {
+  width: 100%;
+  --sb-wpct: 1;
+  pointer-events: none;
+  font-size: 12px;
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner > .values > .left {
+  flex-grow: 1;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner > .track {
+  position: relative;
+  background-color: #3a3e47;
+  height: 6px;
+  --sb-hlen: 1;
+  margin: 9px 8px;
+  align-items: center;
+  border-radius: 3px;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner > .track > .track-active {
+  background-color: #3273eb;
+  position: absolute;
+  height: 100%;
+  left: 0px;
+  --sb-abs: 1;
+  --sb-hpct: 1;
+  --sb-l: 1;
+  border-radius: 3px;
+}
+
+:where(.vast-ui-root) .slidercontrol > .inner > .track > .thumb {
+  position: relative;
+  background-color: #fff;
+  border-radius: 100px;
+  width: 14px;
+  height: 14px;
+  --sb-wlen: 1;
+  --sb-hlen: 1;
+  transform: translateX(-50%);
+  box-shadow: 0 1px 4px #000a;
+  --sb-z: 1;
+}
+
+:where(.vast-ui-root) .slidercontrol.sb-hover > .inner > .track > .thumb {
+  box-shadow: 0 1px 4px #000a, 0 0 0 4px #3273eb40;
+}
+
+:where(.vast-ui-root) .slidercontrol.sb-active > .inner > .track > .thumb {
+  box-shadow: 0 1px 4px #000a, 0 0 0 6px #3273eb60;
+}
+
+/* Drop-down (DropDown's inline stylesheet). */
+:where(.vast-ui-root) .dropdown {
+  gap: 2px;
+  flex-grow: 1;
+  cursor: pointer;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0px 12px;
+}
+
+:where(.vast-ui-root) .dropdown .button-right-column {
+  flex-grow: 1;
+  flex-direction: row;
+  align-items: center;
+}
+
+:where(.vast-ui-root) .button.popupbutton.dropdown {
+  cursor: pointer;
+  position: relative;
+}
+
+:where(.vast-ui-root) .button.popupbutton.dropdown > .dropdown_indicator {
+  position: absolute;
+  right: 8px;
+  --sb-abs: 1;
+  --sb-r: 1;
+}
+
+:where(.vast-ui-root) select {
+  min-height: 40px;
+}
+
+:where(.vast-ui-root) select > option {
+  display: none;
+}
+
+/* Popups (engine `.popup-panel`). */
+:where(.vast-ui-root) .popup-panel {
+  background-color: #1b202c;
+  flex-direction: column;
+  --sb-col: 1;
+  color: #8e9ec2;
+  transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+  position: absolute;
+  --sb-abs: 1;
+  --sb-z: 2000;
+  min-height: 20px;
+  min-width: 10px;
+  overflow: auto;
+  pointer-events: all;
+  box-shadow: 3px 3px 64px #000;
+  border-radius: 4px;
+  transform: translateZ(0);
+}
+
+:where(.vast-ui-root) .popup-panel.medium {
+  max-width: 300px;
+  --sb-wmax: 1;
+}
+
+:where(.vast-ui-root) .popup-panel.center-horizontal {
+  transform-origin: top center;
+}
+
+:where(.vast-ui-root) .popup-panel.below-center {
+  transform: translateX(-50%) translateZ(0);
+  transform-origin: 0% 0%;
+}
+
+:where(.vast-ui-root) .popup-panel.above-left {
+  transform-origin: 0% 100%;
+}
+
+:where(.vast-ui-root) .popup-panel.above-center {
+  transform: translateX(-50%) translateZ(0);
+  transform-origin: 0% 100%;
+}
+
+:where(.vast-ui-root) .popup-panel.left {
+  transform-origin: 100% 50%;
+  transform: translate(0%, -50%) translateZ(0);
+}
+
+:where(.vast-ui-root) .popup-panel.right {
+  transform-origin: 0 50%;
+  transform: translate(0%, -50%) translateZ(0);
+}
+
+:where(.vast-ui-root) .popup-panel.below-stretch {
+  transform-origin: 0% 0%;
+}
+
+:where(.vast-ui-root) .popup-panel > .canvas {
+  flex-direction: column;
+  --sb-col: 1;
+}
+
+:where(.vast-ui-root) .popup-panel .information {
+  padding: 16px;
+  font-size: 14px;
+  opacity: 0.5;
+}
+
+:where(.vast-ui-root) .popup-panel button {
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: Poppins;
+  --sb-font-lh: 1.5;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+:where(.vast-ui-root) .popup-panel button.sb-hover {
+  background-color: #08f;
+  color: #fff;
+}
+
+:where(.vast-ui-root) .popup-panel.sb-intro {
+  transform: scale(0);
+  pointer-events: none;
+  opacity: 0;
+}
+
+:where(.vast-ui-root) .popup-panel.sb-outro {
+  opacity: 0;
+  transition: opacity 0.1s ease-in, transform 0.1s ease-in;
+  margin-top: 50px;
+  pointer-events: none;
+}
+
+:where(.vast-ui-root) .popup-panel.below-stretch.sb-intro {
+  transform: scaleY(0.1);
+}
+
+.vast-ui-root .sb-empty {
+  backdrop-filter: none !important;
+}
+
+/* A ScenePanel is the containing block for the canvas that fills it, behind its children. */
+:where(.vast-ui-root .vast-scene-panel) {
+  position: relative;
+}
+
+.vast-scene-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* World panels: a perspective layer over the game canvas, a camera element carrying the view, panels in 3D. */
+.vast-world-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective-origin: 50% 50%;
+  z-index: 0;
+}
+
+.vast-world-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.vast-world-panel {
+  transform-origin: 0 0;
+}
+
+/* Scene pixels nearer than a world panel, repainted over the world layer (world-occlusion.ts). */
+.vast-world-occlusion {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/*
+ * Textured world panels (world-panel-gpu.ts): a drawable canvas over the game view. Its children, the panel roots,
+ * are laid out and hit-tested by the browser but painted only into the textures the canvas draws in 3D.
+ */
+.vast-world-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/*
+ * A textured panel's root and only child whose inline opacity or translation the renderer applies when drawing
+ * (WorldPanelTextures.composite): kept out of the raster, so a fade or a slide never re-rasterises the panel.
+ */
+.vast-world-canvas [data-sb-opacity] {
+  opacity: 1 !important;
+}
+
+.vast-world-canvas [data-sb-translate] {
+  transform: none !important;
+}
+

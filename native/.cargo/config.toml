@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+# WASM SIMD (Node 24, Chrome/Edge 91+, Firefox 89+, Safari 16.4+), and a 64 KB shadow stack instead of the 1 MB default:
+# kernels keep their data in caller-laid-out linear memory, not on the stack.
+rustflags = ["-C", "target-feature=+simd128", "-C", "link-arg=-zstack-size=65536"]

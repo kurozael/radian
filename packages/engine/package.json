@@ -1,0 +1,19 @@
+{
+  "name": "@radian/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vast engine: GameObject/Component scene graph, math, serialization and a WebGPU renderer",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./node": "./src/node.ts",
+    "./jsx-runtime": "./src/ui/jsx-runtime.ts",
+    "./jsx-dev-runtime": "./src/ui/jsx-runtime.ts"
+  },
+  "dependencies": {
+    "meshoptimizer": "1.3.0",
+    "preact": "^11.2.0",
+    "three": "0.187.0"
+  }
+}

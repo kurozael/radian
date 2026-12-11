@@ -1,0 +1,14 @@
+{
+  "name": "@radian/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Radian Sandbox demo project for the hosted WebGPU browser editor",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client/index.ts"
+  },
+  "dependencies": {
+    "@radian/engine": "*"
+  }
+}

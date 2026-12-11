@@ -1,0 +1,45 @@
+{
+  "appId": "com.conclavegames.vast",
+  "productName": "Vast",
+  "protocols": [
+    {
+      "name": "Vast",
+      "schemes": ["vast"]
+    }
+  ],
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "../client/dist",
+      "to": "client",
+      "filter": ["**/*"]
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false
+  },
+  "mac": {
+    "target": ["dmg"],
+    "category": "public.app-category.games"
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "category": "Game"
+  }
+}

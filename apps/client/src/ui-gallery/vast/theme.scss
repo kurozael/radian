@@ -1,0 +1,448 @@
+//  Vast UI theme - sleek dark "glass". Imported by every window stylesheet:
+//      @import "./theme.scss";
+//  Centralises the palette, typography, shape and the shared window chrome so
+//  the whole UI stays consistent. Tweak it here, not per-window.
+
+// Engine auto-registers any .ttf/.otf under Assets/ by the font's INTERNAL family name (baked into the file),
+// so no @font-face is needed - just reference that name. The SpaceGrotesk-*.ttf in Assets/fonts register as
+// the family "Space Grotesk"; the weight variants (Light/Regular/Medium/SemiBold/Bold) are matched by
+// font-weight automatically. If the text falls back to a default font, double-check this exact family name.
+$font: "Space Grotesk";
+
+// Surfaces - translucent so the backdrop blur reads through.
+$surface: rgba(15, 17, 23, 0.62);          // window glass (body)
+$surface-header: rgba(8, 9, 13, 0.82);     // window headers - always darker than the body
+$surface-solid: rgba(15, 17, 23, 0.97);    // popups that can't rely on blur layering
+// Raised surfaces (rows / inputs / chips / item cells). A soft cool slate - NOT a flat white-alpha overlay
+// (washes out to ugly grey over the glass) and NOT heavy navy. Sits a touch brighter than the window body so
+// it reads as an elevated dark-mode panel, with definition from $line.
+$raised: rgba(46, 53, 68, 0.6);
+$raised-hover: rgba(62, 72, 92, 0.72);
+
+// Subtle vertical gradients - depth without heavy outlines. Used through the mixins below.
+$surface-grad: linear-gradient( to bottom, rgba(22, 25, 33, 0.84), rgba(11, 13, 18, 0.86) );
+$header-grad: linear-gradient( to bottom, rgba(10, 12, 17, 0.9), rgba(6, 7, 11, 0.82) );
+// The window CHROME body (the `window` mixin) - darker and more opaque than a card ($surface-grad) so a window's own
+// text stays readable over the game scene, and inner cards read as raised above it. Sits just above the near-black
+// header in the light hierarchy: header < body < card < raised row.
+$window-grad: linear-gradient( to bottom, rgba(15, 18, 25, 0.9), rgba(9, 11, 16, 0.93) );
+$raised-grad: linear-gradient( to bottom, rgba(48, 56, 72, 0.62), rgba(33, 39, 52, 0.64) );
+$raised-grad-hover: linear-gradient( to bottom, rgba(64, 75, 96, 0.74), rgba(46, 54, 70, 0.74) );
+
+// Hairlines - subtle separators instead of heavy borders.
+$line: rgba(255, 255, 255, 0.06);
+$line-strong: rgba(255, 255, 255, 0.1);
+
+// Text. Secondary text is a soft, slightly-cool opaque tone rather than washed-out white-alpha (which reads
+// as flat grey over the glass) - brighter and more legible, and it harmonises with the blue accent.
+$text: rgba(255, 255, 255, 0.92);
+$text-dim: rgb(176, 188, 206);
+$text-faint: rgb(126, 138, 158);
+
+// Accent - used sparingly: active/selected/focus + key values.
+$accent: rgb(126, 208, 244);
+$accent-soft: rgba(126, 208, 244, 0.14);
+$accent-soft-hover: rgba(126, 208, 244, 0.24);
+$accent-grad: linear-gradient( to bottom, rgba(126, 208, 244, 0.22), rgba(126, 208, 244, 0.1) );
+
+// Semantic.
+$good: rgb(120, 220, 160);
+$warn: rgb(255, 196, 128);
+$danger: rgb(255, 128, 128);
+$credits: rgb(244, 206, 134);
+$resource-energy-gradient: linear-gradient( to bottom, rgba(252, 224, 150, 0.98), rgba(230, 176, 86, 0.92) );
+$resource-energy-glow: 0 0 7px rgba(245, 205, 110, 0.3);
+$resource-processing-gradient: linear-gradient( to bottom, rgba(198, 236, 255, 0.98), rgba(96, 178, 226, 0.92) );
+$resource-processing-glow: 0 0 7px rgba(140, 216, 248, 0.35);
+$resource-power-gradient: linear-gradient( to bottom, rgba(240, 196, 128, 0.98), rgba(196, 134, 62, 0.92) );
+$resource-power-glow: 0 0 7px rgba(214, 154, 74, 0.3);
+
+// Shape / depth - square, hard-edged sci-fi look, no rounded corners anywhere.
+$radius: 0px;
+$radius-sm: 0px;
+$blur: 4px;
+$shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+
+//  Mixins
+
+// The glass window shell (apply to the panel that should look like a window). A faint lit top edge stands in for a
+// heavy outline. NOTE: the backdrop blur is NOT here - DraggableWindow applies it in code to the window's ABSOLUTE
+// ROOT (see DraggableWindow.OnAfterTreeRender), because engine only re-grabs the framebuffer for an absolute backdrop
+// panel, which is what lets a window blur the UI behind it (other windows), not just the game scene. Non-draggable
+// surfaces that use this mixin and want a blur add their own `backdrop-filter` locally.
+@mixin window {
+	background-image: $window-grad;
+	border: 1px solid $line;
+	border-top-color: $line-strong;
+	box-shadow: $shadow;
+	font-family: $font;
+}
+
+// An inline key / action chip ("Ctrl+Click", "Right-Click") - a dark keycap with the accent label, so the shortcut
+// reads clearly. Used everywhere the UI references a button or hotkey (tutorial guide, inventory hints, wiki) so they
+// all match. Apply to the chip element.
+@mixin keycap {
+	flex-shrink: 0;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	color: $accent;
+	padding: 2px 7px;
+	border-radius: 2px;
+	background-color: rgba( 0, 0, 0, 0.35 );
+}
+
+// Draggable title bar - apply to the header / drag-handle row. Separated from the body by its
+// darker gradient and a single faint lit edge, not a hard divider line.
+@mixin titlebar {
+	flex-shrink: 0;
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 14px;
+	cursor: move;
+	background-image: $header-grad;
+	box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	.title {
+		flex-grow: 1;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 2px;
+		text-transform: uppercase;
+		color: $text-dim;
+	}
+}
+
+// The close affordance.
+@mixin close-btn {
+	width: 22px;
+	height: 22px;
+	justify-content: center;
+	align-items: center;
+	font-size: 11px;
+	color: $text-faint;
+	cursor: pointer;
+	transition: all 0.12s ease;
+
+	&:hover {
+		background-color: $raised-hover;
+		color: $text;
+		sound-in: "ui.hover";
+	}
+
+	&:active { sound-in: "ui.window.close"; }
+}
+
+// Small all-caps section label.
+@mixin section-label {
+	font-size: 9px;
+	font-weight: 600;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: $text-faint;
+}
+
+// Text entry.
+@mixin field {
+	padding: 6px 9px;
+	background-image: $raised-grad;
+	border: 1px solid transparent;
+	border-bottom: 1px solid $line;
+	font-size: 12px;
+	color: $text;
+	font-family: $font;
+
+	&:focus {
+		background-image: $raised-grad-hover;
+		border-bottom-color: $accent;
+	}
+}
+
+// Neutral button.
+@mixin btn {
+	flex-shrink: 0;
+	justify-content: center;
+	align-items: center;
+	padding: 7px 14px;
+	background-image: $raised-grad;
+	font-size: 11px;
+	letter-spacing: 0.5px;
+	color: $text;
+	cursor: pointer;
+	transition: all 0.12s ease;
+
+	// Shared button feedback - hover tick + click thunk. Lives on the mixin so every button that uses it
+	// (most of the UI) gets the same feedback for free.
+	&:hover {
+		background-image: $raised-grad-hover;
+		color: white;
+		sound-in: "ui.hover";
+	}
+
+	&:active { sound-in: "ui.click"; }
+}
+
+// Accented button (primary actions).
+@mixin btn-accent {
+	flex-shrink: 0;
+	justify-content: center;
+	align-items: center;
+	padding: 7px 14px;
+	background-image: $accent-grad;
+	font-size: 11px;
+	letter-spacing: 0.5px;
+	color: $accent;
+	cursor: pointer;
+	transition: all 0.12s ease;
+
+	// Primary actions get a slightly weightier confirm click (see SOUNDS.md).
+	&:hover {
+		background-color: $accent-soft-hover;
+		color: white;
+		sound-in: "ui.hover";
+	}
+
+	&:active { sound-in: "ui.click.primary"; }
+}
+
+// Semantic value tints - layer over @include btn / btn-accent to recolour a button by meaning:
+// gold = spend credits, green = sell / confirm, red = cancel / destroy. Tint only (text colour + fill +
+// hover), so the base button keeps its layout. Use these instead of hand-rolling the gradient per window.
+@mixin tint-gold {
+	color: $credits;
+	background-image: linear-gradient( to bottom, rgba(244, 206, 134, 0.2), rgba(244, 206, 134, 0.08) );
+	&:hover {
+		background-image: linear-gradient( to bottom, rgba(244, 206, 134, 0.34), rgba(244, 206, 134, 0.16) );
+		color: white;
+	}
+}
+
+@mixin tint-good {
+	color: $good;
+	background-image: linear-gradient( to bottom, rgba(120, 220, 160, 0.18), rgba(120, 220, 160, 0.07) );
+	&:hover {
+		background-image: linear-gradient( to bottom, rgba(120, 220, 160, 0.3), rgba(120, 220, 160, 0.14) );
+		color: white;
+	}
+}
+
+@mixin tint-warn {
+	color: $warn;
+	background-image: linear-gradient( to bottom, rgba(255, 196, 128, 0.18), rgba(255, 196, 128, 0.07) );
+	&:hover {
+		background-image: linear-gradient( to bottom, rgba(255, 196, 128, 0.3), rgba(255, 196, 128, 0.14) );
+		color: white;
+	}
+}
+
+@mixin tint-danger {
+	color: $danger;
+	background-image: linear-gradient( to bottom, rgba(255, 128, 128, 0.18), rgba(255, 128, 128, 0.07) );
+	&:hover {
+		background-image: linear-gradient( to bottom, rgba(255, 128, 128, 0.3), rgba(255, 128, 128, 0.14) );
+		color: white;
+	}
+}
+
+// A tab / filter chip. The active state is deliberately obvious - a solid accent fill with dark text.
+@mixin tab {
+	padding: 5px 12px;
+	font-size: 10px;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: $text-dim;
+	cursor: pointer;
+	transition: all 0.12s ease;
+	border-bottom: 2px solid transparent;
+
+	&:hover {
+		color: $text;
+	}
+
+	&.selected {
+		color: $accent;
+		border-bottom-color: $accent;
+	}
+}
+
+// A clickable list row.
+@mixin row {
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	cursor: pointer;
+	transition: background-color 0.1s ease;
+
+	&:hover {
+		background-color: $raised;
+		sound-in: "ui.hover";
+	}
+}
+
+// A cargo-style item tile: the same subtle vertical gradient + inset hairline border a real inventory / fitting
+// slot uses, so an item icon reads the SAME everywhere it appears - the Fitting window, Show Info's fitting row,
+// the locked-target module row. A rarity border (the inline GetSlotBorderStyle()) layers cleanly on top of the
+// inset shadow. Set your own width/height + any icon child sizing.
+@mixin item-tile {
+	justify-content: center;
+	align-items: center;
+	background-image: linear-gradient( to bottom, rgba(16, 19, 26, 0.7), rgba(9, 11, 16, 0.74) );
+	transition: box-shadow 0.1s ease;
+}
+
+// A compact data badge: the tile look sized down for a small labelled box (a resistance %, a status-effect glyph).
+// Same family as item-tile so chips and icons feel like one set instead of flat grey rectangles.
+@mixin data-badge {
+	justify-content: center;
+	align-items: center;
+	background-image: linear-gradient( to bottom, rgba(23, 27, 36, 0.82), rgba(12, 15, 21, 0.84) );
+	border-radius: 3px;
+}
+
+// The station "item list" view: a sortable header bar (rarity / name / count) over rarity-bordered rows - a
+// gradient-raised row with an icon, a name over a faint subline, and a count. The shared read used by the
+// recycling breakers AND the market sell list, so every item list on a station screen looks and sorts the same.
+// A caller applies this to the container that holds `.list-sort` + `.list-rows`, then adds its OWN extra columns
+// inside `.list-row` (a yield + teardown time, or a price). The rarity BORDER on `.row-icon` and rarity COLOUR on
+// `.row-name` ride inline styles from the markup (GetSlotBorderStyle / GetColor), layering on top of these looks.
+@mixin item-list {
+	// The sort header bar.
+	.list-sort {
+		flex-direction: row;
+		flex-shrink: 0;
+		gap: 4px;
+		padding: 4px 6px;
+		margin-bottom: 4px;
+		background-image: $header-grad;
+
+		.sort-key {
+			flex-direction: row;
+			align-items: center;
+			gap: 5px;
+			padding: 4px 10px;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 1px;
+			color: $text-dim;
+			cursor: pointer;
+			transition: color 0.1s ease;
+
+			&:hover { color: $text; }
+			&.selected { color: $accent; }
+
+			.sort-arrow { font-size: 8px; }
+		}
+	}
+
+	// The scrolling row list (needs the min-height:0 flex-scroll chain from its parents).
+	.list-rows {
+		flex-direction: column;
+		gap: 4px;
+		overflow-y: scroll;
+		overflow-x: clip;
+		min-height: 0;
+		flex-grow: 1;
+	}
+
+	// One item as a row: rarity-bordered icon, name over a subline, and a count. Row-level hover fires the item
+	// tooltip, so the common cells pass pointer events through to the row; a caller's action cell opts back in.
+	.list-row {
+		flex-shrink: 0;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		padding: 5px 8px;
+		background-image: $raised-grad;
+
+		.row-icon, .row-text, .row-count { pointer-events: none; }
+
+		.row-icon {
+			flex-shrink: 0;
+			width: 34px;
+			height: 34px;
+			justify-content: center;
+			align-items: center;
+			background-color: rgba(0, 0, 0, 0.3);
+
+			.item-glyph {
+				font-family: "Material Icons";
+				font-size: 20px;
+				color: $text-dim;
+			}
+		}
+
+		.row-text {
+			flex-direction: column;
+			flex-grow: 1;
+			min-width: 0;
+			gap: 1px;
+
+			.row-name { font-size: 12px; font-weight: 600; }
+
+			.row-sub {
+				font-size: 10px;
+				color: $text-faint;
+				white-space: normal;
+			}
+		}
+
+		.row-count {
+			flex-shrink: 0;
+			width: 46px;
+			font-size: 12px;
+			font-weight: 600;
+			color: $text;
+			justify-content: flex-end;
+		}
+	}
+}
+
+// Bottom-right resize handle injected by DraggableWindow on resizable windows. Left/top are set during
+// OnLayout to track the window chrome's corner, regardless of how the root is anchored.
+.resize-grip {
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	pointer-events: all;
+	cursor: nwse-resize;
+	background-image: linear-gradient(
+		135deg,
+		rgba(0, 0, 0, 0) 40%,
+		rgba(126, 208, 244, 0.55) 40%,
+		rgba(126, 208, 244, 0.55) 52%,
+		rgba(0, 0, 0, 0) 52%,
+		rgba(0, 0, 0, 0) 66%,
+		rgba(126, 208, 244, 0.55) 66%,
+		rgba(126, 208, 244, 0.55) 78%,
+		rgba(0, 0, 0, 0) 78%
+	);
+
+	&:hover { background-color: rgba(126, 208, 244, 0.12); }
+}
+
+// Tutorial highlight: a soft, pulsing radial glow the tutorial drops over a UI element it wants the pilot to notice
+// or click (see TutorialHighlight). An absolutely-positioned child that overhangs its (positioned) parent by ~10% a
+// side - so the halo reads ~20% larger than the element - then breathes a touch bigger again on the pulse. It's a
+// radial-gradient accent glow that fades to nothing before the edges (no hard border, no box-shadow), so the element
+// behind stays clean and readable. Keyframes at column 0 so they register; transform scale takes a unitless number.
+@keyframes tut-glow-pulse {
+	0%, 100% { opacity: 0.45; transform: scale( 0.94 ); }
+	50% { opacity: 1; transform: scale( 1.08 ); }
+}
+
+.tut-glow {
+	position: absolute;
+	top: -10%;
+	left: -10%;
+	right: -10%;
+	bottom: -10%;
+	background-image: radial-gradient(
+		rgba(126, 208, 244, 0.3) 0%,
+		rgba(126, 208, 244, 0.1) 48%,
+		rgba(126, 208, 244, 0) 76%
+	);
+	pointer-events: none;
+	animation: tut-glow-pulse 1.3s ease-in-out infinite;
+}
