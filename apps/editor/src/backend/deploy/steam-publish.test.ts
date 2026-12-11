@@ -264,8 +264,9 @@ describe("Steam setup checks and publishing", () => {
     const withoutSteam = deploySteps(settings);
     expect(withoutSteam.some((s) => s.includes("SteamPipe"))).toBe(false);
 
+    const expectedDepot = depotIdForPlatform(settings.steam!);
     const withSteamManual = deploySteps(settings, { includeSteam: true, promoteSteamLive: false });
-    expect(withSteamManual.some((s) => s.includes("upload Depot 3456781 via steamcmd as a new BuildID, not live"))).toBe(true);
+    expect(withSteamManual.some((s) => s.includes(`upload Depot ${expectedDepot} via steamcmd as a new BuildID, not live`))).toBe(true);
     expect(withSteamManual.some((s) => s.includes("for you to set live on Steamworks"))).toBe(true);
 
     const withSteamPublicLive = deploySteps(settings, { includeSteam: true, promoteSteamLive: true });
