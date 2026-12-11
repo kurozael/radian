@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, sandboxSource, supportsLocalFolderPicker } from "../state/sandbox-api.ts";
-import { createObjectItems, newDocument, newFolder, newScript, openDocumentPicker, saveAsPrefab } from "./actions.tsx";
+import { IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { createObjectItems, newDocument, newFolder, newScript, openDocumentPicker, promptNewLocalProject, saveAsPrefab } from "./actions.tsx";
 import { bottomTab, fullscreen, publishTarget, resetLayout, toggleFullscreen } from "./layout.ts";
 import { IconColors } from "./icons.ts";
 import { closePopup, popupKey, showMenuAt, type MenuItem } from "./popup.tsx";
@@ -55,21 +55,29 @@ export function publishTargetItems(): MenuItem[] {
 function fileMenu(): MenuItem[] {
   const doc = editor.active.value;
   const startup = editor.project.value?.startupScene;
-  const items: MenuItem[] = [
-    { label: "New Scene", icon: "landscape", iconColor: IconColors.scene, action: () => void newDocument("scene") },
-    { label: "New Prefab", icon: "deployed_code", iconColor: IconColors.prefab, action: () => void newDocument("prefab") },
-  ];
+  const hasProject = !IS_WEB_SANDBOX || webProjectOpen.value;
+  const items: MenuItem[] = [];
 
-  if (!IS_WEB_SANDBOX)
-    items.push({ label: "New Script", icon: "code", iconColor: IconColors.code, disabled: !editor.codeTree.value?.root, action: () => void newScript() });
+  if (IS_WEB_SANDBOX) {
+    const canPick = supportsLocalFolderPicker();
+    items.push(
+      { label: "Open Project Folder...", icon: "folder_open", iconColor: IconColors.folder, disabled: !canPick, action: () => void editor.openLocalFolder() },
+      { label: "New Project...", icon: "create_new_folder", iconColor: IconColors.scene, disabled: !canPick, action: () => void promptNewLocalProject() },
+      { label: "Close Project", icon: "eject", disabled: !webProjectOpen.value, action: () => void editor.closeLocalProject() },
+      { separator: true },
+    );
+  }
 
   items.push(
-    { label: "New Folder", icon: "create_new_folder", iconColor: IconColors.folder, action: () => void newFolder() },
+    { label: "New Scene", icon: "landscape", iconColor: IconColors.scene, disabled: !hasProject, action: () => void newDocument("scene") },
+    { label: "New Prefab", icon: "deployed_code", iconColor: IconColors.prefab, disabled: !hasProject, action: () => void newDocument("prefab") },
+    { label: "New Script", icon: "code", iconColor: IconColors.code, disabled: !hasProject || !editor.codeTree.value?.root, action: () => void newScript() },
+    { label: "New Folder", icon: "create_new_folder", iconColor: IconColors.folder, disabled: !hasProject, action: () => void newFolder() },
     { separator: true },
-    { label: "Quick Open", icon: "search", hint: "Ctrl+P", action: () => openCommandPalette("files") },
+    { label: "Quick Open", icon: "search", hint: "Ctrl+P", disabled: !hasProject, action: () => openCommandPalette("files") },
     { label: "Command Palette", icon: "terminal", hint: "Ctrl+K", action: () => openCommandPalette("commands") },
     { separator: true },
-    { label: "Open", icon: "folder_open", hint: "Scene or Prefab", action: openDocumentPicker },
+    { label: "Open", icon: "folder_open", hint: "Scene or Prefab", disabled: !hasProject, action: openDocumentPicker },
     { label: "Open Startup Scene", icon: "home", disabled: !startup, action: () => startup && void editor.open(startup) },
     { separator: true },
     { label: "Save", icon: "save", hint: "Ctrl+S", disabled: !doc || doc.isPlaySession || !doc.dirty.value, action: () => void editor.save() },
@@ -77,15 +85,7 @@ function fileMenu(): MenuItem[] {
     { label: "Close", icon: "close", disabled: !doc, action: () => doc && editor.close(doc.playSource ?? doc) },
   );
 
-  if (IS_WEB_SANDBOX) {
-    items.push({ separator: true });
-    if (supportsLocalFolderPicker())
-      items.push({ label: "Open Local Folder...", icon: "folder_open", iconColor: IconColors.folder, action: () => void editor.openLocalFolder() });
-    if (sandboxSource.value === "local-folder")
-      items.push({ label: "Return to Demo Workspace", icon: "eject", action: () => void editor.disconnectLocalFolder() });
-    else
-      items.push({ label: "Reset Demo Workspace", icon: "restart_alt", action: () => void editor.resetSandboxDemo() });
-  } else {
+  if (!IS_WEB_SANDBOX) {
     items.push(
       { separator: true },
       { label: "Publish", icon: "rocket_launch", hint: currentPublishTarget()?.label, disabled: editor.build.value?.status === "running", action: publishProject },
@@ -112,7 +112,8 @@ function editMenu(): MenuItem[] {
     { separator: true },
     { label: "Select All", icon: "select_all", hint: "Ctrl+A", disabled: !doc, action: () => editor.selectAll() },
     { label: "Select None", icon: "deselect", disabled: selection.length === 0, action: () => doc?.select([]) },
-    ...(IS_WEB_SANDBOX ? [] : [{ separator: true as const }, { label: "Project Settings", icon: "tune", action: () => openProjectSettings() }]),
+    { separator: true },
+    { label: "Project Settings", icon: "tune", action: () => openProjectSettings() },
   ];
 }
 
@@ -307,15 +308,22 @@ export function InfoModalHost() {
                 ))}
               </div>
             )}
-            {kind === "about" && project && (
-              <div class="about">
-                <div class="prop"><div class="prop-label">Title</div><div>{project.title}</div></div>
-                <div class="prop"><div class="prop-label">Package</div><div>{project.org}.{project.ident}</div></div>
-                <div class="prop"><div class="prop-label">Project File</div><div class="mono">{project.file}</div></div>
-                <div class="prop"><div class="prop-label">Assets</div><div class="mono">{project.assets}</div></div>
-                <div class="prop"><div class="prop-label">Code</div><div class="mono">{editor.codeTree.value?.root ?? "None"}</div></div>
-                <div class="prop"><div class="prop-label">Startup Scene</div><div class="mono">{project.startupScene ?? "None"}</div></div>
-              </div>
+            {kind === "about" && (
+              project ? (
+                <div class="about">
+                  <div class="prop"><div class="prop-label">Title</div><div>{project.title}</div></div>
+                  <div class="prop"><div class="prop-label">Package</div><div>{project.org}.{project.ident}</div></div>
+                  <div class="prop"><div class="prop-label">Project File</div><div class="mono">{project.file}</div></div>
+                  <div class="prop"><div class="prop-label">Assets</div><div class="mono">{project.assets}</div></div>
+                  <div class="prop"><div class="prop-label">Code</div><div class="mono">{editor.codeTree.value?.root ?? "None"}</div></div>
+                  <div class="prop"><div class="prop-label">Startup Scene</div><div class="mono">{project.startupScene ?? "None"}</div></div>
+                </div>
+              ) : (
+                <div class="about">
+                  <div class="prop"><div class="prop-label">Engine</div><div>Radian Engine</div></div>
+                  <div class="prop"><div class="prop-label">Workspace</div><div>Open a local project folder to load and save files directly on disk.</div></div>
+                </div>
+              )
             )}
             {kind === "publish-log" && (
               <div class="console publish-log">

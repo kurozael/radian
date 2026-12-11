@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { BBox, CameraComponent, FovAxis, Input, ModelRenderer, ScreenPanel, Vector2, type GameObject, type Scene } from "@radian/engine/client";
 import { editor } from "../state/editor.ts";
+import { IS_WEB_SANDBOX, recentLocalProjects, removeRecentProject, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
 import type { EditorDocument } from "../state/document.ts";
 import { DEFAULT_FLY_SPEED, EditorCamera, MAX_FLY_SPEED, MIN_FLY_SPEED, formatCameraSpeed } from "../viewport/editor-camera.ts";
 import { TransformGizmo } from "../viewport/gizmo.ts";
@@ -8,7 +9,7 @@ import { drawComponentGizmos } from "../viewport/component-gizmos.ts";
 import { createViewportRenderer, type ViewportRenderer } from "../viewport/render-bridge.ts";
 import type { AssetEntry } from "../state/api-client.ts";
 import { ASSET_DRAG } from "./Hierarchy.tsx";
-import { newDocument } from "./actions.tsx";
+import { newDocument, promptNewLocalProject } from "./actions.tsx";
 import { openCommandPalette } from "./CommandPalette.tsx";
 import { IconColors } from "./icons.ts";
 import { ViewportExtensionTools, type ViewportExtensionSync } from "./ViewportExtensionTools.tsx";
@@ -679,43 +680,98 @@ export function Viewport() {
       />
       {!doc && (
         <div class="notice" style={{ zIndex: 10 }}>
-          <div class="quickstart-card">
-            <div class="quickstart-mark">
-              <span class="icon fill">deployed_code</span>
-            </div>
-            <div class="quickstart-title">{project?.title ? `${project.title} Workspace` : "Scene Viewport"}</div>
-            <div class="quickstart-sub">Open a scene or prefab to begin editing, or launch the startup scene.</div>
-            <div class="quickstart-actions">
-              {project?.startupScene && (
-                <button class="btn primary" onClick={() => void editor.open(project.startupScene!)}>
-                  <span class="icon">home</span>
-                  Open Startup Scene
-                </button>
-              )}
-              <button class="btn" onClick={() => openCommandPalette("files")}>
-                <span class="icon">search</span>
-                Quick Open
-                <kbd>Ctrl+P</kbd>
-              </button>
-              <button class="btn" onClick={() => void newDocument("scene")}>
-                <span class="icon">add</span>
-                New Scene
-              </button>
-            </div>
-            {quickStartScenes.length > 0 && (
-              <div class="quickstart-scenes">
-                <div class="quickstart-label">Project Scenes</div>
-                <div class="quickstart-chips">
-                  {quickStartScenes.map((path) => (
-                    <button key={path} class="quickstart-chip" title={path} onClick={() => void editor.open(path)}>
-                      <span class="icon" style={{ color: IconColors.scene }}>landscape</span>
-                      <span>{path.split("/").pop()}</span>
-                    </button>
-                  ))}
-                </div>
+          {IS_WEB_SANDBOX && !webProjectOpen.value ? (
+            <div class="quickstart-card">
+              <div class="quickstart-mark">
+                <span class="icon fill">deployed_code</span>
               </div>
-            )}
-          </div>
+              <div class="quickstart-title">Radian Editor</div>
+              <div class="quickstart-sub">
+                Open a Radian project folder from your disk or create a new project. All scenes, prefabs, assets, and settings save directly to your local files.
+              </div>
+              {supportsLocalFolderPicker() ? (
+                <div class="quickstart-actions">
+                  <button class="btn primary" onClick={() => void editor.openLocalFolder()}>
+                    <span class="icon">folder_open</span>
+                    Open Project Folder
+                  </button>
+                  <button class="btn" onClick={() => void promptNewLocalProject()}>
+                    <span class="icon">create_new_folder</span>
+                    New Project
+                  </button>
+                </div>
+              ) : (
+                <div class="quickstart-sub" style={{ color: "var(--warn)" }}>
+                  Direct local disk editing requires Chrome, Edge, or another browser supporting the File System Access API.
+                </div>
+              )}
+              {recentLocalProjects.value.length > 0 && (
+                <div class="quickstart-scenes">
+                  <div class="quickstart-label">Recent Local Projects</div>
+                  <div class="quickstart-chips">
+                    {recentLocalProjects.value.map((recent) => (
+                      <div key={recent.id} style={{ display: "inline-flex", alignItems: "center", gap: "2px" }}>
+                        <button
+                          class="quickstart-chip"
+                          title={`Reopen local folder '${recent.name}'`}
+                          onClick={() => void editor.openRecentProject(recent.id)}
+                        >
+                          <span class="icon" style={{ color: IconColors.folder }}>folder</span>
+                          <span>{recent.title}</span>
+                        </button>
+                        <button
+                          class="icon-button small"
+                          title={`Remove '${recent.title}' from recent projects`}
+                          aria-label={`Remove ${recent.title}`}
+                          onClick={() => void removeRecentProject(recent.id)}
+                        >
+                          <span class="icon">close</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div class="quickstart-card">
+              <div class="quickstart-mark">
+                <span class="icon fill">deployed_code</span>
+              </div>
+              <div class="quickstart-title">{project?.title ? `${project.title} Workspace` : "Scene Viewport"}</div>
+              <div class="quickstart-sub">Open a scene or prefab to begin editing, or launch the startup scene.</div>
+              <div class="quickstart-actions">
+                {project?.startupScene && (
+                  <button class="btn primary" onClick={() => void editor.open(project.startupScene!)}>
+                    <span class="icon">home</span>
+                    Open Startup Scene
+                  </button>
+                )}
+                <button class="btn" onClick={() => openCommandPalette("files")}>
+                  <span class="icon">search</span>
+                  Quick Open
+                  <kbd>Ctrl+P</kbd>
+                </button>
+                <button class="btn" onClick={() => void newDocument("scene")}>
+                  <span class="icon">add</span>
+                  New Scene
+                </button>
+              </div>
+              {quickStartScenes.length > 0 && (
+                <div class="quickstart-scenes">
+                  <div class="quickstart-label">Project Scenes</div>
+                  <div class="quickstart-chips">
+                    {quickStartScenes.map((path) => (
+                      <button key={path} class="quickstart-chip" title={path} onClick={() => void editor.open(path)}>
+                        <span class="icon" style={{ color: IconColors.scene }}>landscape</span>
+                        <span>{path.split("/").pop()}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
       {doc && error && <div class="notice" style={{ zIndex: 10 }}>{error}</div>}

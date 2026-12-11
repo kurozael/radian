@@ -71,7 +71,7 @@ function buildAndStage(opts: DeployOptions): void {
   console.log("[radian] 1/3 Building Radian website (@radian/site)...");
   runOrThrow("npm", ["run", "build", "-w", "@radian/site"]);
 
-  console.log(`[radian] 2/3 Building hosted WebGPU editor (${opts.project}, base=/editor/)...`);
+  console.log(`[radian] 2/3 Building hosted WebGPU editor (local-disk mode, base=/editor/)...`);
   runOrThrow("npm", ["run", "build", "-w", "@radian/editor"], {
     ...process.env,
     VAST_PROJECT: opts.project,
@@ -139,7 +139,6 @@ server {
 
     location = /editor { return 301 /editor/; }
     location ^~ /editor/assets/ { try_files $uri =404; add_header Cache-Control "public, max-age=31536000, immutable" always; }
-    location ^~ /editor/sandbox/ { try_files $uri =404; add_header Cache-Control "no-cache" always; }
     location ^~ /editor/ { try_files $uri $uri/ /editor/index.html; add_header Cache-Control "no-cache" always; }
     location ^~ /assets/ { try_files $uri =404; add_header Cache-Control "public, max-age=31536000, immutable" always; }
     location ~ /\\.(?!well-known/) { deny all; }
@@ -209,12 +208,10 @@ async function uploadRelease(opts: DeployOptions): Promise<void> {
     "echo '[radian] Verifying local Nginx routes...'",
     `if [ -f /etc/ssl/cloudflare/${opts.domain}.pem ]; then ` +
       `curl -skfI --resolve ${opts.domain}:443:127.0.0.1 https://${opts.domain}/ | head -n 1 && ` +
-      `curl -skfI --resolve ${opts.domain}:443:127.0.0.1 https://${opts.domain}/editor/ | head -n 1 && ` +
-      `curl -skfI --resolve ${opts.domain}:443:127.0.0.1 https://${opts.domain}/editor/sandbox/project.json | head -n 1; ` +
+      `curl -skfI --resolve ${opts.domain}:443:127.0.0.1 https://${opts.domain}/editor/ | head -n 1; ` +
       `else ` +
       `curl -sfI -H 'Host: ${opts.domain}' http://127.0.0.1/ | head -n 1 && ` +
-      `curl -sfI -H 'Host: ${opts.domain}' http://127.0.0.1/editor/ | head -n 1 && ` +
-      `curl -sfI -H 'Host: ${opts.domain}' http://127.0.0.1/editor/sandbox/project.json | head -n 1; ` +
+      `curl -sfI -H 'Host: ${opts.domain}' http://127.0.0.1/editor/ | head -n 1; ` +
       `fi`,
   ].join(" && ");
 

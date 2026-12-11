@@ -13,6 +13,14 @@ import {
 } from "@radian/engine";
 import { editor } from "./editor.ts";
 import { IS_WEB_SANDBOX } from "./sandbox-api.ts";
+import {
+  buildLocalExportPreview,
+  generateLocalDiskSecret,
+  loadLocalDiskSettings,
+  renderLocalEnvDownload,
+  revealLocalDiskSecret,
+  saveLocalDiskSettings,
+} from "./local-settings.ts";
 
 /** One group as the backend reports it. */
 export interface GroupServerState extends SettingsGroupState {
@@ -168,8 +176,10 @@ class ProjectSettingsModel {
 
   /** Send the schema whenever the project's code (re)loads, so publishing knows it even before the window opens. */
   init(): void {
-    if (IS_WEB_SANDBOX)
+    if (IS_WEB_SANDBOX) {
+      this.schema.value = ProjectSettings.describe();
       return;
+    }
 
     effect(() => {
       const project = editor.project.value;
@@ -185,10 +195,21 @@ class ProjectSettingsModel {
     });
   }
 
-  /** Describe the loaded code's groups and hand them to the backend. */
+  /** Describe the loaded code's groups and hand them to the backend (or local disk in web mode). */
   async pushSchema(): Promise<void> {
     const schema = ProjectSettings.describe();
     this.schema.value = schema;
+    if (IS_WEB_SANDBOX) {
+      try {
+        this.state.value = await loadLocalDiskSettings(schema);
+        this.error.value = null;
+      } catch (error) {
+        this.state.value = null;
+        this.error.value = error instanceof Error ? error.message : String(error);
+      }
+      return;
+    }
+
     try {
       this.state.value = await call<SettingsServerState>("PUT", "/schema", { schema });
       this.error.value = null;
@@ -200,6 +221,15 @@ class ProjectSettingsModel {
 
   /** Re-read saved values. */
   async reload(): Promise<void> {
+    if (IS_WEB_SANDBOX) {
+      const schema = ProjectSettings.describe();
+      this.schema.value = schema;
+      this.state.value = await loadLocalDiskSettings(schema);
+      this.error.value = null;
+      this.changedOnDisk.value = false;
+      return;
+    }
+
     const answer = await call<SettingsServerState & { schema: boolean }>("GET", "");
     if (!answer.schema) {
       await this.pushSchema();
@@ -213,13 +243,19 @@ class ProjectSettingsModel {
   /** Open the window, optionally on one group or export target. */
   show(selected?: string): void {
     this.open.value = true;
+    const schema = ProjectSettings.describe();
+    this.schema.value = schema;
     if (selected)
       this.selected.value = selected;
     else if (!this.selected.value)
-      this.selected.value = this.schema.value?.groups[0]?.type ?? null;
+      this.selected.value = schema.groups[0]?.type ?? null;
 
-    void this.reload().catch((error) => (this.error.value = String(error instanceof Error ? error.message : error)));
-    if (!this.events) {
+    this.error.value = null;
+    void this.reload().catch((error) => {
+      this.state.value = null;
+      this.error.value = String(error instanceof Error ? error.message : error);
+    });
+    if (!IS_WEB_SANDBOX && !this.events) {
       this.events = new EventSource("/api/settings/events");
       this.events.onmessage = () => {
         if (this.dirtyCount.value > 0)
@@ -334,7 +370,9 @@ class ProjectSettingsModel {
 
     this.busy.value = true;
     try {
-      this.state.value = await call<SettingsServerState>("POST", "/save", { changes });
+      this.state.value = IS_WEB_SANDBOX
+        ? await saveLocalDiskSettings(this.schema.value ?? ProjectSettings.describe(), changes)
+        : await call<SettingsServerState>("POST", "/save", { changes });
       this.staged.value = {};
       this.error.value = null;
       this.changedOnDisk.value = false;
@@ -356,7 +394,9 @@ class ProjectSettingsModel {
 
   /** Fetch a secret's value to show it. */
   async reveal(type: string, name: string): Promise<string> {
-    const { value } = await call<{ value: string }>("POST", "/reveal", { type, field: name });
+    const value = IS_WEB_SANDBOX
+      ? await revealLocalDiskSecret(this.schema.value ?? ProjectSettings.describe(), type, name)
+      : (await call<{ value: string }>("POST", "/reveal", { type, field: name })).value;
     this.revealed.value = { ...this.revealed.value, [`${type}.${name}`]: value };
     return value;
   }
@@ -370,7 +410,9 @@ class ProjectSettingsModel {
 
   /** Copy a secret to the clipboard without showing it. */
   async copy(type: string, name: string): Promise<void> {
-    const { value } = await call<{ value: string }>("POST", "/reveal", { type, field: name });
+    const value = IS_WEB_SANDBOX
+      ? await revealLocalDiskSecret(this.schema.value ?? ProjectSettings.describe(), type, name)
+      : (await call<{ value: string }>("POST", "/reveal", { type, field: name })).value;
     await navigator.clipboard.writeText(value);
   }
 
@@ -378,6 +420,13 @@ class ProjectSettingsModel {
   async generate(type: string, name: string): Promise<{ rotated: boolean; publicKeyField?: string }> {
     this.busy.value = true;
     try {
+      if (IS_WEB_SANDBOX) {
+        this.state.value = await generateLocalDiskSecret(this.schema.value ?? ProjectSettings.describe(), type, name);
+        this.unstageSecret(type, name);
+        this.hide(type, name);
+        return { rotated: true };
+      }
+
       const answer = await call<SettingsServerState & { rotated: boolean; publicKeyField?: string }>("POST", "/generate", { type, field: name });
       this.state.value = answer;
       this.unstageSecret(type, name);
@@ -392,6 +441,10 @@ class ProjectSettingsModel {
   async test(type: string, index: number): Promise<void> {
     const key = `${type}#${index}`;
     this.tests.value = { ...this.tests.value, [key]: "running" };
+    if (IS_WEB_SANDBOX) {
+      this.tests.value = { ...this.tests.value, [key]: { ok: false, status: 0, message: "Connection tests require the local CLI backend (npm run dev:editor)." } };
+      return;
+    }
     try {
       const result = await call<TestResult>("POST", "/test", { type, index });
       this.tests.value = { ...this.tests.value, [key]: result };
@@ -402,11 +455,24 @@ class ProjectSettingsModel {
 
   /** The variables an export would write, secrets masked. */
   exportPreview(target: string, profile?: string): Promise<ExportPreview> {
+    if (IS_WEB_SANDBOX)
+      return buildLocalExportPreview(this.schema.value ?? ProjectSettings.describe(), target, profile);
     return call<ExportPreview>("POST", "/export", { target, profile, action: "preview" });
   }
 
   /** Download an export through the browser. */
   async download(target: string, profile?: string): Promise<void> {
+    if (IS_WEB_SANDBOX) {
+      const { fileName, text } = await renderLocalEnvDownload(this.schema.value ?? ProjectSettings.describe(), target, profile);
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+
     const response = await fetch("/api/settings/export", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Vast-Editor": "1" },
@@ -425,17 +491,27 @@ class ProjectSettingsModel {
   }
 
   /** Save an export to a path on this machine; answers `exists` with the key diff unless `overwrite`. */
-  exportTo(target: string, path: string, profile: string | undefined, overwrite: boolean): Promise<ExportWriteResult> {
+  async exportTo(target: string, path: string, profile: string | undefined, overwrite: boolean): Promise<ExportWriteResult> {
+    if (IS_WEB_SANDBOX) {
+      await this.download(target, profile);
+      return { written: path || `${target}.env`, diff: { added: [], removed: [], changed: [], unchanged: [] } };
+    }
     return call<ExportWriteResult>("POST", "/export", { target, profile, action: "save", path, overwrite });
   }
 
   /** Write a target's local development file; answers `exists` with the key diff unless `overwrite`. */
-  writeLocal(target: string, overwrite: boolean): Promise<ExportWriteResult> {
+  async writeLocal(target: string, overwrite: boolean): Promise<ExportWriteResult> {
+    if (IS_WEB_SANDBOX) {
+      await this.download(target);
+      return { written: `${target}.env`, diff: { added: [], removed: [], changed: [], unchanged: [] } };
+    }
     return call<ExportWriteResult>("POST", "/export", { target, action: "local", overwrite });
   }
 
   /** Remember a target's local file for this user. */
   async setLocalPath(target: string, path: string): Promise<void> {
+    if (IS_WEB_SANDBOX)
+      return;
     this.state.value = await call<SettingsServerState>("POST", "/local", { target, path });
   }
 

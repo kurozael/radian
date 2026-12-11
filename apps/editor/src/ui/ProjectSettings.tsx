@@ -1,6 +1,8 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Resource, type PropertyOptions, type SettingsFieldSchema, type SettingsGroupSchema, type SettingsIssue, type SettingsTargetSchema } from "@radian/engine";
+import { editor } from "../state/editor.ts";
+import { IS_WEB_SANDBOX, supportsLocalFolderPicker } from "../state/sandbox-api.ts";
 import { settingsModel as model, type EnvKeyDiff, type ExportPreview } from "../state/settings.ts";
 import { EditorPortal, askConfirm, askText } from "./dialog.tsx";
 import { ValueEditor, type Binding } from "./PropertyEditors.tsx";
@@ -190,8 +192,31 @@ function ProjectSettingsWindow() {
           </div>
           {!schema || !state ? (
             <div class="ps-loading empty-state">
-              <span class="icon spin">progress_activity</span>
-              {model.error.value ?? "Loading Project Settings"}
+              {model.error.value ? (
+                <>
+                  <span class="icon">folder_open</span>
+                  <div class="empty-title">{model.error.value}</div>
+                  {IS_WEB_SANDBOX && supportsLocalFolderPicker() && (
+                    <div class="empty-actions">
+                      <button
+                        class="btn primary"
+                        onClick={async () => {
+                          await editor.openLocalFolder();
+                          void model.reload().catch(() => {});
+                        }}
+                      >
+                        <span class="icon">folder_open</span>
+                        Open Project Folder
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span class="icon spin">progress_activity</span>
+                  Loading Project Settings
+                </>
+              )}
             </div>
           ) : (
             <div class="ps-body">

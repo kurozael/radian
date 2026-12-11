@@ -1,30 +1,50 @@
 import { signal } from "@preact/signals";
 import type { AssetEntry, BuildJob, BuildTargetList, CodeTree, CreatedScript, ProjectInfo, ServerStatus } from "./api-client.ts";
 
-/** True when the editor was built as the public static web sandbox (`VITE_EDITOR_WEB=1`). */
+/** True when the editor was built as the hosted web application (`VITE_EDITOR_WEB=1`). */
 export const IS_WEB_SANDBOX = import.meta.env.VITE_EDITOR_WEB === "1";
 
 /** Base URL with trailing slash (e.g. `/` locally or `/editor/` when hosted under subpath). */
 export const EDITOR_BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-/** Active storage backend in web sandbox mode. */
-export const sandboxSource = signal<"demo" | "local-folder">("demo");
+/** One recently opened local folder stored in browser IndexedDB. */
+export interface RecentProjectEntry {
+  id: string;
+  name: string;
+  title: string;
+  lastOpened: number;
+}
 
-/** Name of the mounted local folder when using File System Access API, else null. */
+/** True when a local project folder is currently mounted in the web editor. */
+export const webProjectOpen = signal(false);
+
+/** Folder name of the currently mounted local project, or null when on the Project Launcher. */
 export const sandboxFolderName = signal<string | null>(null);
+
+/** Recently opened local projects persisted in IndexedDB (handles live in IDB). */
+export const recentLocalProjects = signal<RecentProjectEntry[]>([]);
+
+/** Kept for compatibility with UI components checking local folder state. */
+export const sandboxSource = signal<"none" | "local-folder">("none");
 
 /** True when the browser supports the File System Access API (`showDirectoryPicker`). */
 export function supportsLocalFolderPicker(): boolean {
   return typeof window !== "undefined" && typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker === "function";
 }
 
-interface FsDirHandle {
+interface FsPermissionDescriptor {
+  mode?: "read" | "readwrite";
+}
+
+export interface FsDirHandle {
   readonly kind: "directory";
   readonly name: string;
   entries(): AsyncIterableIterator<[string, FsHandle]>;
   getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<FsDirHandle>;
   getFileHandle(name: string, options?: { create?: boolean }): Promise<FsFileHandle>;
   removeEntry(name: string, options?: { recursive?: boolean }): Promise<void>;
+  queryPermission?(desc?: FsPermissionDescriptor): Promise<"granted" | "denied" | "prompt">;
+  requestPermission?(desc?: FsPermissionDescriptor): Promise<"granted" | "denied" | "prompt">;
 }
 
 interface FsFileHandle {
@@ -36,25 +56,25 @@ interface FsFileHandle {
 
 type FsHandle = FsDirHandle | FsFileHandle;
 
-const DB_NAME = "radian-web-editor-sandbox-v1";
-const STORE_NAME = "overlay";
-const HIDDEN_DIRS = new Set([".git", "node_modules", ".import-cache", "dist", "dist-web", "builds"]);
-
-interface OverlayRecord {
-  path: string;
-  kind: "file" | "dir" | "deleted";
-  text?: string;
-  mtime: number;
+interface StoredRecentProject extends RecentProjectEntry {
+  handle: FsDirHandle;
 }
 
-const memoryOverlay = new Map<string, OverlayRecord>();
-let overlayLoaded = false;
-let baseProject: ProjectInfo | null = null;
-let baseTree: AssetEntry[] | null = null;
+const DB_NAME = "radian-local-projects-v1";
+const RECENTS_STORE = "recents";
+const SECRETS_STORE = "secrets";
+const HIDDEN_DIRS = new Set([".git", "node_modules", ".import-cache", "dist", "dist-web", "builds", ".vite", "target"]);
+
 let localRootHandle: FsDirHandle | null = null;
 let localAssetsHandle: FsDirHandle | null = null;
+let localCodeHandle: FsDirHandle | null = null;
+let localProjectFileName: string | null = null;
+let localProjectJson: Record<string, unknown> | null = null;
+let localAssetsRelDir = "assets";
+
 const blobUrlCache = new Map<string, string>();
 const changeListeners = new Set<(paths: string[]) => void>();
+const codeListeners = new Set<() => void>();
 
 function normalizePath(path: string): string {
   return path.replace(/\\/g, "/").replace(/^\/+/, "").replace(/\/+$/, "");
@@ -63,6 +83,11 @@ function normalizePath(path: string): string {
 function notifyChanged(paths: string[]): void {
   for (const listener of changeListeners)
     listener(paths);
+}
+
+function notifyCodeChanged(): void {
+  for (const listener of codeListeners)
+    listener();
 }
 
 function openDb(): Promise<IDBDatabase | null> {
@@ -74,8 +99,10 @@ function openDb(): Promise<IDBDatabase | null> {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME))
-          db.createObjectStore(STORE_NAME, { keyPath: "path" });
+        if (!db.objectStoreNames.contains(RECENTS_STORE))
+          db.createObjectStore(RECENTS_STORE, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(SECRETS_STORE))
+          db.createObjectStore(SECRETS_STORE, { keyPath: "projectKey" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
@@ -85,187 +112,115 @@ function openDb(): Promise<IDBDatabase | null> {
   });
 }
 
-async function ensureOverlayLoaded(): Promise<void> {
-  if (overlayLoaded)
-    return;
-  overlayLoaded = true;
-
+/** Load persisted recent local project handles from IndexedDB. */
+export async function refreshRecentProjects(): Promise<RecentProjectEntry[]> {
   const db = await openDb();
-  if (!db)
-    return;
+  if (!db) {
+    recentLocalProjects.value = [];
+    return [];
+  }
 
-  await new Promise<void>((resolve) => {
+  return new Promise((resolve) => {
     try {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).getAll();
+      const tx = db.transaction(RECENTS_STORE, "readonly");
+      const req = tx.objectStore(RECENTS_STORE).getAll();
       req.onsuccess = () => {
-        const rows = (req.result as OverlayRecord[] | undefined) ?? [];
-        for (const row of rows)
-          memoryOverlay.set(row.path, row);
-        resolve();
+        const rows = ((req.result as StoredRecentProject[] | undefined) ?? [])
+          .sort((a, b) => b.lastOpened - a.lastOpened)
+          .slice(0, 10);
+        const list = rows.map(({ id, name, title, lastOpened }) => ({ id, name, title, lastOpened }));
+        recentLocalProjects.value = list;
+        resolve(list);
       };
-      req.onerror = () => resolve();
+      req.onerror = () => resolve([]);
     } catch {
-      resolve();
+      resolve([]);
     }
   });
 }
 
-async function persistOverlayRecord(record: OverlayRecord): Promise<void> {
-  memoryOverlay.set(record.path, record);
+async function saveRecentProject(handle: FsDirHandle, title: string): Promise<void> {
   const db = await openDb();
   if (!db)
     return;
 
+  const id = `dir:${handle.name}`;
+  const entry: StoredRecentProject = { id, name: handle.name, title, lastOpened: Date.now(), handle };
+
   await new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(record);
+      const tx = db.transaction(RECENTS_STORE, "readwrite");
+      tx.objectStore(RECENTS_STORE).put(entry);
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     } catch {
       resolve();
     }
   });
+
+  await refreshRecentProjects();
 }
 
-async function clearOverlay(): Promise<void> {
-  memoryOverlay.clear();
+export async function removeRecentProject(id: string): Promise<void> {
   const db = await openDb();
   if (!db)
     return;
 
   await new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).clear();
+      const tx = db.transaction(RECENTS_STORE, "readwrite");
+      tx.objectStore(RECENTS_STORE).delete(id);
       tx.oncomplete = () => resolve();
       tx.onerror = () => resolve();
     } catch {
       resolve();
     }
   });
+
+  await refreshRecentProjects();
 }
 
-async function loadBaseMetadata(): Promise<{ project: ProjectInfo; tree: AssetEntry[] }> {
-  if (!baseProject) {
-    const res = await fetch(`${EDITOR_BASE_URL}sandbox/project.json`, { cache: "no-store" });
-    if (res.ok) {
-      baseProject = (await res.json()) as ProjectInfo;
-    } else {
-      baseProject = {
-        title: "Radian Sandbox",
-        ident: "sandbox",
-        org: "radian",
-        file: "examples/sandbox/radian-demo.project.json",
-        directory: "examples/sandbox",
-        assets: "examples/sandbox/assets",
-        code: { shared: "code/src/index.ts", client: "code/src/client/index.ts", server: null },
-        startupScene: "scenes/showcase.scene",
-        hasAssets: true,
+/** Read browser-local per-user secrets for a project (stored only in IndexedDB, never written into project folder). */
+export async function readLocalSecrets(projectKey: string): Promise<Record<string, Record<string, string>>> {
+  const db = await openDb();
+  if (!db)
+    return {};
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(SECRETS_STORE, "readonly");
+      const req = tx.objectStore(SECRETS_STORE).get(projectKey);
+      req.onsuccess = () => {
+        const row = req.result as { projectKey: string; groups?: Record<string, Record<string, string>> } | undefined;
+        resolve(row?.groups ?? {});
       };
+      req.onerror = () => resolve({});
+    } catch {
+      resolve({});
     }
-  }
-
-  if (!baseTree) {
-    const res = await fetch(`${EDITOR_BASE_URL}sandbox/tree.json`, { cache: "no-store" });
-    baseTree = res.ok ? ((await res.json()) as AssetEntry[]) : [];
-  }
-
-  return { project: baseProject, tree: baseTree };
+  });
 }
 
-/** Merge static base tree with visitor IndexedDB overlay records. */
-function buildMergedDemoTree(staticTree: AssetEntry[]): AssetEntry[] {
-  const dirs = new Set<string>();
-  const files = new Map<string, { size: number; mtime: number }>();
+/** Save browser-local per-user secrets for a project into IndexedDB. */
+export async function writeLocalSecrets(projectKey: string, groups: Record<string, Record<string, string>>): Promise<void> {
+  const db = await openDb();
+  if (!db)
+    return;
 
-  const walk = (entries: AssetEntry[]) => {
-    for (const entry of entries) {
-      const p = normalizePath(entry.path);
-      if (entry.type === "dir") {
-        dirs.add(p);
-        if (entry.children)
-          walk(entry.children);
-      } else {
-        files.set(p, { size: entry.size ?? 0, mtime: entry.mtime ?? 0 });
-      }
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(SECRETS_STORE, "readwrite");
+      tx.objectStore(SECRETS_STORE).put({ projectKey, groups });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
     }
-  };
-  walk(staticTree);
-
-  for (const [path, rec] of memoryOverlay) {
-    if (rec.kind === "deleted") {
-      files.delete(path);
-      dirs.delete(path);
-      const prefix = `${path}/`;
-      for (const f of [...files.keys()])
-        if (f.startsWith(prefix)) files.delete(f);
-      for (const d of [...dirs])
-        if (d.startsWith(prefix)) dirs.delete(d);
-    } else if (rec.kind === "dir") {
-      dirs.add(path);
-    } else if (rec.kind === "file") {
-      files.set(path, { size: rec.text?.length ?? 0, mtime: rec.mtime });
-      // Ensure parent folders exist
-      const parts = path.split("/");
-      for (let i = 1; i < parts.length; i++)
-        dirs.add(parts.slice(0, i).join("/"));
-    }
-  }
-
-  return buildTreeFromSets(dirs, files);
-}
-
-function buildTreeFromSets(dirs: Set<string>, files: Map<string, { size: number; mtime: number }>): AssetEntry[] {
-  const rootChildren: AssetEntry[] = [];
-  const dirMap = new Map<string, AssetEntry>();
-
-  const ensureDir = (dirPath: string): AssetEntry => {
-    const existing = dirMap.get(dirPath);
-    if (existing)
-      return existing;
-
-    const slash = dirPath.lastIndexOf("/");
-    const name = slash >= 0 ? dirPath.slice(slash + 1) : dirPath;
-    const node: AssetEntry = { path: dirPath, name, type: "dir", children: [] };
-    dirMap.set(dirPath, node);
-
-    if (slash >= 0) {
-      const parent = ensureDir(dirPath.slice(0, slash));
-      parent.children!.push(node);
-    } else {
-      rootChildren.push(node);
-    }
-    return node;
-  };
-
-  for (const d of [...dirs].sort())
-    ensureDir(d);
-
-  for (const [filePath, meta] of files) {
-    const slash = filePath.lastIndexOf("/");
-    const name = slash >= 0 ? filePath.slice(slash + 1) : filePath;
-    const node: AssetEntry = { path: filePath, name, type: "file", size: meta.size, mtime: meta.mtime };
-    if (slash >= 0) {
-      const parent = ensureDir(filePath.slice(0, slash));
-      parent.children!.push(node);
-    } else {
-      rootChildren.push(node);
-    }
-  }
-
-  const sortEntries = (list: AssetEntry[]) => {
-    list.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1));
-    for (const item of list)
-      if (item.children) sortEntries(item.children);
-  };
-  sortEntries(rootChildren);
-  return rootChildren;
+  });
 }
 
 // ============================================================================
-// File System Access API Helpers (Local Folder Mount)
+// File System Access API Helpers
 // ============================================================================
 
 async function resolveDir(root: FsDirHandle, relDir: string, create = false): Promise<FsDirHandle> {
@@ -311,107 +266,382 @@ function revokeBlobUrls(): void {
   blobUrlCache.clear();
 }
 
-/** Prompt the visitor to pick a local project or assets folder using the browser's File System Access API. */
-export async function openLocalFolderWorkspace(): Promise<boolean> {
-  if (!supportsLocalFolderPicker())
-    throw new Error("Your browser does not support the File System Access API (use Chrome or Edge).");
+async function ensurePermission(handle: FsDirHandle): Promise<void> {
+  if (!handle.queryPermission || !handle.requestPermission)
+    return;
 
-  const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
-  const root = await picker({ mode: "readwrite" });
+  const perm = await handle.queryPermission({ mode: "readwrite" });
+  if (perm === "granted")
+    return;
 
-  // If the folder contains an `assets/` subfolder, mount that as the assets root; otherwise mount the folder itself.
+  const granted = await handle.requestPermission({ mode: "readwrite" });
+  if (granted !== "granted")
+    throw new Error(`Read/write permission was not granted for '${handle.name}'.`);
+}
+
+async function mountDirectoryHandle(root: FsDirHandle): Promise<void> {
+  await ensurePermission(root);
+
+  // Discover *.project.json in root if present
+  let projectFileName: string | null = null;
+  let projectJson: Record<string, unknown> | null = null;
+  for await (const [name, handle] of root.entries()) {
+    if (handle.kind === "file" && name.endsWith(".project.json")) {
+      projectFileName = name;
+      try {
+        const text = await (await handle.getFile()).text();
+        projectJson = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        projectJson = null;
+      }
+      break;
+    }
+  }
+
+  // Resolve assets folder (from project.json `Assets`, else `assets/` if present, else root itself)
+  const declaredAssets = typeof projectJson?.Assets === "string" && projectJson.Assets.trim() ? normalizePath(projectJson.Assets) : null;
   let assetsDir: FsDirHandle = root;
+  let assetsRel = "";
+  if (declaredAssets) {
+    assetsDir = await resolveDir(root, declaredAssets, true);
+    assetsRel = declaredAssets;
+  } else {
+    try {
+      assetsDir = await root.getDirectoryHandle("assets");
+      assetsRel = "assets";
+    } catch {
+      assetsDir = root;
+      assetsRel = "";
+    }
+  }
+
+  // Optional `code/` folder
+  let codeDir: FsDirHandle | null = null;
   try {
-    assetsDir = await root.getDirectoryHandle("assets");
+    codeDir = await root.getDirectoryHandle("code");
   } catch {
-    assetsDir = root;
+    codeDir = null;
   }
 
   revokeBlobUrls();
   localRootHandle = root;
   localAssetsHandle = assetsDir;
+  localCodeHandle = codeDir;
+  localProjectFileName = projectFileName;
+  localProjectJson = projectJson;
+  localAssetsRelDir = assetsRel;
+
+  const title = typeof projectJson?.Title === "string" && projectJson.Title.trim() ? projectJson.Title.trim() : root.name;
+  webProjectOpen.value = true;
   sandboxSource.value = "local-folder";
   sandboxFolderName.value = root.name;
+
+  await saveRecentProject(root, title);
   notifyChanged([]);
+  notifyCodeChanged();
+}
+
+/** Prompt the user to pick an existing local project or assets folder on disk. */
+export async function openLocalFolderWorkspace(): Promise<boolean> {
+  if (!supportsLocalFolderPicker())
+    throw new Error("Local folder access requires Chrome, Edge, or another browser supporting the File System Access API.");
+
+  const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
+  const root = await picker({ mode: "readwrite" });
+  await mountDirectoryHandle(root);
   return true;
 }
 
-/** Disconnect the local folder and switch back to the bundled Radian Sandbox demo. */
+/** Reopen a previously used local project from IndexedDB recent handles. */
+export async function openRecentLocalProject(id: string): Promise<boolean> {
+  const db = await openDb();
+  if (!db)
+    throw new Error("Recent projects are unavailable in this browser session.");
+
+  const entry = await new Promise<StoredRecentProject | undefined>((resolve) => {
+    try {
+      const tx = db.transaction(RECENTS_STORE, "readonly");
+      const req = tx.objectStore(RECENTS_STORE).get(id);
+      req.onsuccess = () => resolve(req.result as StoredRecentProject | undefined);
+      req.onerror = () => resolve(undefined);
+    } catch {
+      resolve(undefined);
+    }
+  });
+
+  if (!entry?.handle) {
+    await removeRecentProject(id);
+    throw new Error("That recent project entry is no longer available.");
+  }
+
+  await mountDirectoryHandle(entry.handle);
+  return true;
+}
+
+/** Starter scene written when scaffolding a brand-new local project on disk. */
+function makeStarterSceneJson(title: string): string {
+  const g = () => crypto.randomUUID();
+  return `${JSON.stringify(
+    {
+      __guid: g(),
+      Title: title,
+      ResourceVersion: 3,
+      __version: 3,
+      SceneProperties: {},
+      GameObjects: [
+        {
+          __guid: g(),
+          __version: 2,
+          Flags: 0,
+          Name: "Scene Information",
+          Position: "0,0,0",
+          Rotation: "0,0,0,1",
+          Scale: "1,1,1",
+          Tags: "",
+          Enabled: true,
+          Components: [
+            {
+              __type: "Sandbox.SceneInformation",
+              __guid: g(),
+              __enabled: true,
+              Title: title,
+              Author: "",
+              Description: "Created in Radian Editor.",
+            },
+          ],
+          Children: [],
+        },
+        {
+          __guid: g(),
+          __version: 2,
+          Flags: 0,
+          Name: "Sun",
+          Position: "60,55,75",
+          Rotation: "-0.38,-0.16,0.52,0.75",
+          Scale: "1,1,1",
+          Tags: "light_directional,light",
+          Enabled: true,
+          Components: [
+            {
+              __type: "Sandbox.DirectionalLight",
+              __guid: g(),
+              __enabled: true,
+              LightColor: "3.0,2.85,2.6,1",
+              SkyColor: "0.14,0.18,0.26,1",
+              Shadows: true,
+              ShadowCascadeCount: 4,
+              ShadowBias: 0.0005,
+            },
+          ],
+          Children: [],
+        },
+        {
+          __guid: g(),
+          __version: 2,
+          Flags: 0,
+          Name: "Main Camera",
+          Position: "-64,-42,32",
+          Rotation: "-0.08,0.12,0.28,0.95",
+          Scale: "1,1,1",
+          Tags: "maincamera",
+          Enabled: true,
+          Components: [
+            {
+              __type: "Sandbox.CameraComponent",
+              __guid: g(),
+              __enabled: true,
+              FieldOfView: 60,
+              IsMainCamera: true,
+              BackgroundColor: "0.043,0.047,0.063,1",
+              ZNear: 1,
+              ZFar: 4000,
+            },
+          ],
+          Children: [],
+        },
+      ],
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+/** Pick an empty/target folder on local disk, scaffold a new Radian project into it, and open it. */
+export async function createNewLocalProject(title: string): Promise<boolean> {
+  if (!supportsLocalFolderPicker())
+    throw new Error("Creating local projects requires Chrome, Edge, or another browser supporting the File System Access API.");
+
+  const cleanTitle = title.trim() || "New Radian Project";
+  const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "radian-project";
+
+  const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
+  const root = await picker({ mode: "readwrite" });
+  await ensurePermission(root);
+
+  const projectJson = {
+    Title: cleanTitle,
+    Type: "game",
+    Org: "local",
+    Ident: slug,
+    Schema: 1,
+    Assets: "assets",
+    Metadata: {
+      TickRate: 60,
+      StartupScene: "scenes/main.scene",
+    },
+  };
+
+  const writeToRoot = async (rel: string, content: string) => {
+    const fh = await resolveFileHandle(root, rel, true);
+    const w = await fh.createWritable();
+    await w.write(content);
+    await w.close();
+  };
+
+  await writeToRoot(`${slug}.project.json`, `${JSON.stringify(projectJson, null, 2)}\n`);
+  const sceneText = makeStarterSceneJson(cleanTitle);
+  await writeToRoot("assets/scenes/main.scene", sceneText);
+  await resolveDir(root, "assets/prefabs", true);
+  await resolveDir(root, "ProjectSettings", true);
+  await writeToRoot(
+    "assets/manifest.json",
+    `${JSON.stringify({ version: 1, files: [{ path: "scenes/main.scene", kind: "scene", size: sceneText.length }] }, null, 2)}\n`,
+  );
+
+  await mountDirectoryHandle(root);
+  return true;
+}
+
+/** Close the mounted local project and return to the Project Launcher. */
 export function closeLocalFolderWorkspace(): void {
   revokeBlobUrls();
   localRootHandle = null;
   localAssetsHandle = null;
-  sandboxSource.value = "demo";
+  localCodeHandle = null;
+  localProjectFileName = null;
+  localProjectJson = null;
+  localAssetsRelDir = "assets";
+  webProjectOpen.value = false;
+  sandboxSource.value = "none";
   sandboxFolderName.value = null;
   notifyChanged([]);
-}
-
-/** Clear visitor edits in IndexedDB and restore the clean bundled demo workspace. */
-export async function resetDemoWorkspace(): Promise<void> {
-  await clearOverlay();
-  if (sandboxSource.value === "local-folder")
-    closeLocalFolderWorkspace();
-  else
-    notifyChanged([]);
+  notifyCodeChanged();
 }
 
 // ============================================================================
-// ResourceLibrary Asset Provider Helpers for Web Sandbox Mode
+// Project-Root File Helpers (Used by Local-Disk Project Settings)
+// ============================================================================
+
+export function getMountedProjectMeta(): {
+  open: boolean;
+  rootName: string;
+  projectFile: string;
+  assetsDir: string;
+  fullIdent: string;
+} | null {
+  if (!localRootHandle)
+    return null;
+
+  const org = typeof localProjectJson?.Org === "string" && localProjectJson.Org ? localProjectJson.Org : "local";
+  const ident =
+    typeof localProjectJson?.Ident === "string" && localProjectJson.Ident
+      ? localProjectJson.Ident
+      : localRootHandle.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+  return {
+    open: true,
+    rootName: localRootHandle.name,
+    projectFile: localProjectFileName ?? `${ident}.project.json`,
+    assetsDir: localAssetsRelDir,
+    fullIdent: `${org}.${ident}`,
+  };
+}
+
+export async function readProjectRootText(relPath: string): Promise<string | null> {
+  if (!localRootHandle)
+    return null;
+
+  try {
+    const fh = await resolveFileHandle(localRootHandle, relPath, false);
+    const file = await fh.getFile();
+    return await file.text();
+  } catch {
+    return null;
+  }
+}
+
+export async function writeProjectRootText(relPath: string, text: string): Promise<void> {
+  if (!localRootHandle)
+    throw new Error("Open a local project folder first.");
+
+  const fh = await resolveFileHandle(localRootHandle, relPath, true);
+  const w = await fh.createWritable();
+  await w.write(text);
+  await w.close();
+
+  // Keep cached project.json metadata in sync if the project file was updated
+  if (localProjectFileName && normalizePath(relPath) === normalizePath(localProjectFileName)) {
+    try {
+      localProjectJson = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      // Ignore parse error on manual edit
+    }
+  }
+}
+
+// ============================================================================
+// ResourceLibrary Asset Provider Helpers
 // ============================================================================
 
 export async function sandboxReadText(rawPath: string): Promise<string> {
   const path = normalizePath(rawPath);
-  if (localAssetsHandle) {
-    const fh = await resolveFileHandle(localAssetsHandle, path, false);
-    const file = await fh.getFile();
-    return file.text();
-  }
+  if (!localAssetsHandle)
+    throw new Error(`No local project folder is open (${path})`);
 
-  await ensureOverlayLoaded();
-  const rec = memoryOverlay.get(path);
-  if (rec?.kind === "deleted")
-    throw new Error(`404 ${path}`);
-  if (rec?.kind === "file" && rec.text !== undefined)
-    return rec.text;
-
-  const res = await fetch(`${EDITOR_BASE_URL}assets/${path}`, { cache: "no-store" });
-  if (!res.ok)
-    throw new Error(`${res.status} ${path}`);
-  return res.text();
+  const fh = await resolveFileHandle(localAssetsHandle, path, false);
+  const file = await fh.getFile();
+  return file.text();
 }
 
 export async function sandboxReadBinary(rawPath: string): Promise<ArrayBuffer> {
   const path = normalizePath(rawPath);
-  if (localAssetsHandle) {
-    const fh = await resolveFileHandle(localAssetsHandle, path, false);
-    const file = await fh.getFile();
-    return file.arrayBuffer();
-  }
+  if (!localAssetsHandle)
+    throw new Error(`No local project folder is open (${path})`);
 
-  await ensureOverlayLoaded();
-  const rec = memoryOverlay.get(path);
-  if (rec?.kind === "deleted")
-    throw new Error(`404 ${path}`);
-  if (rec?.kind === "file" && rec.text !== undefined)
-    return new TextEncoder().encode(rec.text).buffer;
-
-  const res = await fetch(`${EDITOR_BASE_URL}assets/${path}`, { cache: "no-store" });
-  if (!res.ok)
-    throw new Error(`${res.status} ${path}`);
-  return res.arrayBuffer();
+  const fh = await resolveFileHandle(localAssetsHandle, path, false);
+  const file = await fh.getFile();
+  return file.arrayBuffer();
 }
 
 export function sandboxAssetUrl(rawPath: string): string {
   const path = normalizePath(rawPath);
-  const cached = blobUrlCache.get(path);
-  if (cached)
-    return cached;
+  return blobUrlCache.get(path) ?? `${EDITOR_BASE_URL}assets/${path}`;
+}
 
-  return `${EDITOR_BASE_URL}assets/${path}`;
+/** Pre-create Blob URLs for image assets in a local folder so Asset Browser thumbnails render cleanly. */
+async function populateImageBlobUrls(entries: AssetEntry[]): Promise<void> {
+  if (!localAssetsHandle)
+    return;
+
+  const visit = async (list: AssetEntry[]) => {
+    for (const e of list) {
+      if (e.type === "dir" && e.children) {
+        await visit(e.children);
+      } else if (e.type === "file" && /\.(png|jpe?g|webp|svg|gif)$/i.test(e.name) && !blobUrlCache.has(e.path)) {
+        try {
+          const fh = await resolveFileHandle(localAssetsHandle!, e.path, false);
+          const file = await fh.getFile();
+          blobUrlCache.set(e.path, URL.createObjectURL(file));
+        } catch {
+          // Skip unreadable thumbnail
+        }
+      }
+    }
+  };
+  await visit(entries);
 }
 
 // ============================================================================
-// Virtual EditorApi Implementation for Web Sandbox Mode
+// Virtual EditorApi Implementation for Hosted Web Editor (Local Disk Backed)
 // ============================================================================
 
 function findFirstScene(entries: AssetEntry[]): string | null {
@@ -429,96 +659,112 @@ function findFirstScene(entries: AssetEntry[]): string | null {
 
 export const SandboxEditorApi = {
   async project(): Promise<ProjectInfo> {
-    if (localRootHandle && localAssetsHandle) {
-      const tree = await scanLocalTree(localAssetsHandle);
+    if (!localRootHandle || !localAssetsHandle) {
       return {
-        title: localRootHandle.name,
-        ident: localRootHandle.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-"),
+        title: "Radian Editor",
+        ident: "workspace",
         org: "local",
-        file: `${localRootHandle.name}/project.json`,
-        directory: localRootHandle.name,
-        assets: localAssetsHandle === localRootHandle ? localRootHandle.name : `${localRootHandle.name}/assets`,
+        file: "",
+        directory: "",
+        assets: "",
         code: { shared: null, client: null, server: null },
-        startupScene: findFirstScene(tree),
-        hasAssets: tree.length > 0,
+        startupScene: null,
+        hasAssets: false,
       };
     }
 
-    const { project } = await loadBaseMetadata();
-    return project;
+    const tree = await scanLocalTree(localAssetsHandle);
+    const meta = (localProjectJson?.Metadata ?? {}) as Record<string, unknown>;
+    const declaredStartup = typeof meta.StartupScene === "string" && meta.StartupScene.trim() ? normalizePath(meta.StartupScene) : null;
+    const title = typeof localProjectJson?.Title === "string" && localProjectJson.Title.trim() ? localProjectJson.Title.trim() : localRootHandle.name;
+    const org = typeof localProjectJson?.Org === "string" && localProjectJson.Org ? localProjectJson.Org : "local";
+    const ident =
+      typeof localProjectJson?.Ident === "string" && localProjectJson.Ident
+        ? localProjectJson.Ident
+        : localRootHandle.name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+
+    return {
+      title,
+      ident,
+      org,
+      file: localProjectFileName ? `${localRootHandle.name}/${localProjectFileName}` : `${localRootHandle.name}`,
+      directory: localRootHandle.name,
+      assets: localAssetsRelDir ? `${localRootHandle.name}/${localAssetsRelDir}` : localRootHandle.name,
+      code: {
+        shared: localCodeHandle ? `${localRootHandle.name}/code` : null,
+        client: null,
+        server: null,
+      },
+      startupScene: declaredStartup ?? findFirstScene(tree),
+      hasAssets: tree.length > 0,
+    };
   },
 
   async tree(): Promise<AssetEntry[]> {
-    if (localAssetsHandle)
-      return scanLocalTree(localAssetsHandle);
+    if (!localAssetsHandle)
+      return [];
 
-    await ensureOverlayLoaded();
-    const { tree } = await loadBaseMetadata();
-    return buildMergedDemoTree(tree);
+    const tree = await scanLocalTree(localAssetsHandle);
+    void populateImageBlobUrls(tree);
+    return tree;
   },
 
   readText: sandboxReadText,
 
   async writeText(rawPath: string, text: string): Promise<{ ok: true }> {
-    const path = normalizePath(rawPath);
-    if (localAssetsHandle) {
-      const fh = await resolveFileHandle(localAssetsHandle, path, true);
-      const writable = await fh.createWritable();
-      await writable.write(text);
-      await writable.close();
-      notifyChanged([path]);
-      return { ok: true };
-    }
+    if (!localAssetsHandle)
+      throw new Error("Open or create a local project folder first.");
 
-    await ensureOverlayLoaded();
-    await persistOverlayRecord({ path, kind: "file", text, mtime: Date.now() });
+    const path = normalizePath(rawPath);
+    const fh = await resolveFileHandle(localAssetsHandle, path, true);
+    const writable = await fh.createWritable();
+    await writable.write(text);
+    await writable.close();
     notifyChanged([path]);
     return { ok: true };
   },
 
   async remove(rawPath: string): Promise<{ ok: true }> {
-    const path = normalizePath(rawPath);
-    if (localAssetsHandle) {
-      const slash = path.lastIndexOf("/");
-      const parent = slash >= 0 ? await resolveDir(localAssetsHandle, path.slice(0, slash), false) : localAssetsHandle;
-      const name = slash >= 0 ? path.slice(slash + 1) : path;
-      await parent.removeEntry(name, { recursive: true });
-      notifyChanged([path]);
-      return { ok: true };
-    }
+    if (!localAssetsHandle)
+      throw new Error("Open or create a local project folder first.");
 
-    await ensureOverlayLoaded();
-    await persistOverlayRecord({ path, kind: "deleted", mtime: Date.now() });
+    const path = normalizePath(rawPath);
+    const slash = path.lastIndexOf("/");
+    const parent = slash >= 0 ? await resolveDir(localAssetsHandle, path.slice(0, slash), false) : localAssetsHandle;
+    const name = slash >= 0 ? path.slice(slash + 1) : path;
+    await parent.removeEntry(name, { recursive: true });
     notifyChanged([path]);
     return { ok: true };
   },
 
   async rename(rawFrom: string, rawTo: string): Promise<{ ok: true }> {
+    if (!localAssetsHandle)
+      throw new Error("Open or create a local project folder first.");
+
     const from = normalizePath(rawFrom);
     const to = normalizePath(rawTo);
-    const text = await sandboxReadText(from);
-    await SandboxEditorApi.writeText(to, text);
+    const data = await sandboxReadBinary(from);
+    const fh = await resolveFileHandle(localAssetsHandle, to, true);
+    const writable = await fh.createWritable();
+    await writable.write(data);
+    await writable.close();
     await SandboxEditorApi.remove(from);
     notifyChanged([from, to]);
     return { ok: true };
   },
 
   async mkdir(rawPath: string): Promise<{ ok: true }> {
-    const path = normalizePath(rawPath);
-    if (localAssetsHandle) {
-      await resolveDir(localAssetsHandle, path, true);
-      notifyChanged([path]);
-      return { ok: true };
-    }
+    if (!localAssetsHandle)
+      throw new Error("Open or create a local project folder first.");
 
-    await ensureOverlayLoaded();
-    await persistOverlayRecord({ path, kind: "dir", mtime: Date.now() });
+    const path = normalizePath(rawPath);
+    await resolveDir(localAssetsHandle, path, true);
     notifyChanged([path]);
     return { ok: true };
   },
 
   async startBuild(): Promise<BuildJob> {
-    throw new Error("Publishing is available in the local CLI editor (npx create-radian@latest).");
+    throw new Error("Publishing builds is available from the Radian CLI (`npm run publish`).");
   },
 
   async buildTargets(): Promise<BuildTargetList> {
@@ -526,7 +772,7 @@ export const SandboxEditorApi = {
   },
 
   async build(): Promise<BuildJob> {
-    throw new Error("Publishing is available in the local CLI editor.");
+    throw new Error("Publishing builds is available from the Radian CLI.");
   },
 
   async serverStatus(): Promise<ServerStatus> {
@@ -534,7 +780,7 @@ export const SandboxEditorApi = {
   },
 
   async serverStart(): Promise<ServerStatus> {
-    throw new Error("Dedicated server hosting is available in the local CLI editor.");
+    throw new Error("Dedicated server hosting is available from the Radian CLI (`npm run dev:server`).");
   },
 
   async serverStop(): Promise<ServerStatus> {
@@ -542,15 +788,63 @@ export const SandboxEditorApi = {
   },
 
   async code(): Promise<CodeTree> {
-    return { root: null, absolute: null, entries: [] };
+    if (!localRootHandle || !localCodeHandle)
+      return { root: null, absolute: null, entries: [] };
+
+    return {
+      root: `${localRootHandle.name}/code`,
+      absolute: `${localRootHandle.name}/code`,
+      entries: await scanLocalTree(localCodeHandle),
+    };
   },
 
-  async createScript(): Promise<CreatedScript> {
-    throw new Error("Creating new TypeScript scripts requires the local dev server (npm run dev:editor).");
+  async createScript(folder: string, name: string): Promise<CreatedScript> {
+    if (!localRootHandle)
+      throw new Error("Open or create a local project folder first.");
+
+    localCodeHandle ??= await localRootHandle.getDirectoryHandle("code", { create: true });
+    const cleanName = name.trim().replace(/[^A-Za-z0-9_]/g, "") || "MyComponent";
+    const className = cleanName[0].toUpperCase() + cleanName.slice(1);
+    const fileSlug = className.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+    const relPath = folder ? `${normalizePath(folder)}/${fileSlug}.ts` : `src/${fileSlug}.ts`;
+    const typeName = `Game.${className}`;
+
+    const content = `import { Component, property, register } from "@radian/engine";
+
+@register("${typeName}")
+export class ${className} extends Component {
+  @property()
+  speed = 1;
+
+  override onUpdate(): void {
+    // Runs every frame in play mode
+  }
+}
+`;
+
+    const fh = await resolveFileHandle(localCodeHandle, relPath, true);
+    const w = await fh.createWritable();
+    await w.write(content);
+    await w.close();
+    notifyCodeChanged();
+
+    return {
+      path: relPath,
+      className,
+      typeName,
+      entry: "shared",
+      entryPath: "src/index.ts",
+    };
   },
 
-  onChanged(listener: (paths: string[]) => void): () => void {
+  onChanged(listener: (paths: string[]) => void, onCode?: () => void): () => void {
     changeListeners.add(listener);
-    return () => changeListeners.delete(listener);
+    if (onCode)
+      codeListeners.add(onCode);
+    return () => {
+      changeListeners.delete(listener);
+      if (onCode)
+        codeListeners.delete(onCode);
+    };
   },
 };

@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { GameObject } from "@radian/engine";
 import { editor } from "../state/editor.ts";
 import { getIndexedFiles } from "../state/asset-index.ts";
+import { IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
 import { IconColors, assetColor, assetIcon, objectIcon } from "./icons.ts";
 import { bottomTab, resetLayout, toggleFullscreen } from "./layout.ts";
 import { infoModal, publishProject } from "./menus.tsx";
-import { newDocument, newScript, revealAsset } from "./actions.tsx";
+import { newDocument, newScript, promptNewLocalProject, revealAsset } from "./actions.tsx";
 import { openProjectSettings } from "./ProjectSettings.tsx";
 import { openDeployDialog } from "./DeployDialog.tsx";
 import { frameSelection } from "./Viewport.tsx";
@@ -212,10 +213,37 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         run: () => frameSelection(),
       },
       {
+        key: "cmd:open-local-folder",
+        label: "Open Project Folder from Disk",
+        icon: "folder_open",
+        iconColor: IconColors.folder,
+        when: IS_WEB_SANDBOX && supportsLocalFolderPicker(),
+        priority: 46,
+        run: () => void editor.openLocalFolder(),
+      },
+      {
+        key: "cmd:new-local-project",
+        label: "New Local Project",
+        icon: "create_new_folder",
+        iconColor: IconColors.scene,
+        when: IS_WEB_SANDBOX && supportsLocalFolderPicker(),
+        priority: 45,
+        run: () => void promptNewLocalProject(),
+      },
+      {
+        key: "cmd:close-local-project",
+        label: "Close Project",
+        icon: "eject",
+        when: IS_WEB_SANDBOX && webProjectOpen.value,
+        priority: 37,
+        run: () => void editor.closeLocalProject(),
+      },
+      {
         key: "cmd:new-scene",
         label: "New Scene",
         icon: "landscape",
         iconColor: IconColors.scene,
+        when: !IS_WEB_SANDBOX || webProjectOpen.value,
         priority: 36,
         run: () => void newDocument("scene"),
       },
@@ -224,6 +252,7 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         label: "New Prefab",
         icon: "deployed_code",
         iconColor: IconColors.prefab,
+        when: !IS_WEB_SANDBOX || webProjectOpen.value,
         priority: 35,
         run: () => void newDocument("prefab"),
       },
@@ -232,7 +261,7 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         label: "New Script",
         icon: "code",
         iconColor: IconColors.code,
-        when: !!editor.codeTree.value?.root,
+        when: (!IS_WEB_SANDBOX || webProjectOpen.value) && !!editor.codeTree.value?.root,
         priority: 34,
         run: () => void newScript(),
       },
@@ -311,6 +340,7 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         key: "cmd:server",
         label: editor.server.value?.running ? "Stop Local Dedicated Server" : "Start Local Dedicated Server",
         icon: "dns",
+        when: !IS_WEB_SANDBOX,
         priority: 24,
         run: () => void editor.toggleServer(),
       },
@@ -318,6 +348,7 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         key: "cmd:deploy",
         label: "Deploy Build",
         icon: "cloud_sync",
+        when: !IS_WEB_SANDBOX,
         priority: 23,
         run: () => openDeployDialog("deploy"),
       },
@@ -325,6 +356,7 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         key: "cmd:publish",
         label: "Publish Build",
         icon: "rocket_launch",
+        when: !IS_WEB_SANDBOX,
         priority: 23,
         run: publishProject,
       },

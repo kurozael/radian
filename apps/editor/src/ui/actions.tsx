@@ -40,6 +40,20 @@ export function revealAsset(path: string): void {
   editor.assetSelection.value = path;
 }
 
+/** Ask for a project title, then pick a local folder on disk to scaffold and open a new Radian project. */
+export async function promptNewLocalProject(): Promise<void> {
+  const title = await askText({
+    title: "New Local Project",
+    icon: "create_new_folder",
+    message: "Choose a name for your project, then select the destination folder on your disk.",
+    placeholder: "My Radian Game",
+    value: "My Radian Game",
+    confirmLabel: "Choose Folder...",
+  });
+  if (title)
+    await editor.createLocalProject(title);
+}
+
 /** Ask for a name, then create and open an empty scene or prefab. */
 export async function newDocument(kind: "prefab" | "scene"): Promise<void> {
   const folder = targetAssetFolder(kind === "prefab" ? "prefabs" : "scenes");

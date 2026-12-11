@@ -1,5 +1,6 @@
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, sandboxFolderName, sandboxSource, supportsLocalFolderPicker } from "../state/sandbox-api.ts";
+import { IS_WEB_SANDBOX, sandboxFolderName, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { promptNewLocalProject } from "./actions.tsx";
 import { fullscreen, toggleFullscreen } from "./layout.ts";
 import { CLIENT_URL, MenuBar, currentPublishTarget, infoModal, publishProject, publishTargetItems } from "./menus.tsx";
 import { closePopup, popupKey, showMenuAt } from "./popup.tsx";
@@ -138,47 +139,45 @@ function PublishButton() {
   );
 }
 
-/** Controls shown in the right side of the top bar when running as the hosted web sandbox. */
-function SandboxControls() {
-  const mode = sandboxSource.value;
+/** Controls shown in the right side of the top bar when hosted in the browser (local disk projects). */
+function LocalWebProjectControls() {
+  const open = webProjectOpen.value;
   const folder = sandboxFolderName.value;
+  const project = editor.project.value;
   const canPickFolder = supportsLocalFolderPicker();
 
   return (
     <>
-      {mode === "local-folder" ? (
+      {open && (
         <>
-          <span class="project-pill" title={`Editing local folder '${folder}' directly via File System Access API`}>
-            {folder}
+          <span class="project-pill" title={`Editing local folder '${folder}' directly on disk`}>
+            {project?.title || folder}
           </span>
-          <button
-            class="btn"
-            title="Disconnect local folder and return to the bundled Radian Sandbox demo"
-            onClick={() => void editor.disconnectLocalFolder()}
-          >
-            <span class="icon">eject</span>
-            Demo
+          <button class="icon-button" title="Project Settings" onClick={() => openProjectSettings()}>
+            <span class="icon">tune</span>
           </button>
+          <span class="divider" />
         </>
-      ) : (
-        <button
-          class="btn"
-          title="Clear browser-saved edits and restore the fresh Radian Sandbox scene"
-          onClick={() => void editor.resetSandboxDemo()}
-        >
-          <span class="icon">restart_alt</span>
-          Reset Demo
-        </button>
       )}
       {canPickFolder && (
-        <button
-          class="btn primary"
-          title="Mount a local project or assets folder directly in your browser (File System Access API)"
-          onClick={() => void editor.openLocalFolder()}
-        >
-          <span class="icon">folder_open</span>
-          {mode === "local-folder" ? "Switch Folder" : "Open Folder"}
-        </button>
+        <>
+          <button
+            class="btn"
+            title="Create a new Radian project folder on your local disk"
+            onClick={() => void promptNewLocalProject()}
+          >
+            <span class="icon">create_new_folder</span>
+            New Project
+          </button>
+          <button
+            class="btn primary"
+            title="Open a local Radian project folder from your disk"
+            onClick={() => void editor.openLocalFolder()}
+          >
+            <span class="icon">folder_open</span>
+            {open ? "Switch Project" : "Open Project"}
+          </button>
+        </>
       )}
       <span class="divider" />
       <a class="btn ghost" href="/" title="Back to radianengine.com" style="text-decoration: none;">
@@ -214,7 +213,7 @@ export function Toolbar() {
       <div class="topbar-right">
         {IS_WEB_SANDBOX ? (
           <>
-            <SandboxControls />
+            <LocalWebProjectControls />
             <button class="icon-button" title={fullscreen.value ? "Exit Fullscreen (F11)" : "Enter Fullscreen (F11)"} onClick={toggleFullscreen}>
               <span class="icon">{fullscreen.value ? "fullscreen_exit" : "fullscreen"}</span>
             </button>

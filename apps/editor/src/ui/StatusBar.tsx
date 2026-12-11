@@ -1,5 +1,5 @@
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, sandboxFolderName, sandboxSource } from "../state/sandbox-api.ts";
+import { IS_WEB_SANDBOX, sandboxFolderName, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
 import { bottomTab } from "./layout.ts";
 import { infoModal } from "./menus.tsx";
 import { openCommandPalette } from "./CommandPalette.tsx";
@@ -105,17 +105,18 @@ export function StatusBar() {
           </>
         )}
         {IS_WEB_SANDBOX ? (
-          <span
-            class="status-item good"
+          <button
+            class={`status-item${webProjectOpen.value ? " good" : " muted"}`}
             title={
-              sandboxSource.value === "local-folder"
-                ? `Editing local folder '${sandboxFolderName.value}' via File System Access API`
-                : "Running in Browser Sandbox (edits persist locally in IndexedDB)"
+              webProjectOpen.value
+                ? `Editing local project folder '${sandboxFolderName.value}' directly on disk (click to switch folder)`
+                : "No local project folder open (click to open a project from disk)"
             }
+            onClick={() => supportsLocalFolderPicker() && void editor.openLocalFolder()}
           >
-            <span class="status-dot good" />
-            {sandboxSource.value === "local-folder" ? `Folder: ${sandboxFolderName.value}` : "Web Sandbox"}
-          </span>
+            <span class={`status-dot ${webProjectOpen.value ? "good" : "muted"}`} />
+            {webProjectOpen.value ? `Local Disk: ${sandboxFolderName.value}` : "No Project Open"}
+          </button>
         ) : (
           <button
             class={`status-item${serverRunning ? " good" : " muted"}`}

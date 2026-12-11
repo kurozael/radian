@@ -27,7 +27,15 @@ import {
   type LogLevel,
 } from "@radian/engine/client";
 import { EditorApi, type AssetEntry, type BuildJob, type BuildTargetList, type CodeTree, type ProjectInfo, type ServerStatus } from "./api-client.ts";
-import { IS_WEB_SANDBOX, closeLocalFolderWorkspace, openLocalFolderWorkspace, resetDemoWorkspace } from "./sandbox-api.ts";
+import {
+  IS_WEB_SANDBOX,
+  closeLocalFolderWorkspace,
+  createNewLocalProject,
+  openLocalFolderWorkspace,
+  openRecentLocalProject,
+  refreshRecentProjects,
+  webProjectOpen,
+} from "./sandbox-api.ts";
 import { EditorDocument } from "./document.ts";
 
 /** The viewport's transform gizmo mode. */
@@ -161,66 +169,90 @@ class EditorState {
     });
 
     this.project.value = await EditorApi.project();
-    document.title = `${this.project.value.title} - Editor`;
+    document.title = IS_WEB_SANDBOX ? (webProjectOpen.value ? `${this.project.value.title} - Radian Editor` : "Radian Editor") : `${this.project.value.title} - Editor`;
     Hotload.listen((result) => this.onHotload(result));
-    await this.loadCode();
+    if (!IS_WEB_SANDBOX)
+      await this.loadCode();
     // Play mode's saves (`FileSystem.Data`) persist per project, as the engine editor keeps them in its data folder.
     if (Project.current)
       await FileSystem.preloadData(`vast.data.${Project.current.fullIdent}`).catch((error) => Log.error("Saved data failed to load", error));
+    if (IS_WEB_SANDBOX)
+      await refreshRecentProjects();
     await this.refreshTree();
-    this.playDataReady = this.loadPlayData();
+    if (!IS_WEB_SANDBOX || webProjectOpen.value)
+      this.playDataReady = this.loadPlayData();
     void this.refreshCode();
-    void this.loadInputConfig();
+    if (!IS_WEB_SANDBOX || webProjectOpen.value)
+      void this.loadInputConfig();
     EditorApi.onChanged((paths) => void this.onFilesChanged(paths), () => void this.refreshCode());
     if (!IS_WEB_SANDBOX) {
       this.server.value = await EditorApi.serverStatus().catch(() => null);
       this.buildTargets.value = await EditorApi.buildTargets().catch(() => null);
     }
 
-    if (!this.project.value.hasAssets)
+    if (!IS_WEB_SANDBOX && !this.project.value.hasAssets)
       Log.warning("No assets found in the project's assets folder yet.");
-
-    if (IS_WEB_SANDBOX && this.project.value.startupScene && this.documents.value.length === 0)
-      await this.open(this.project.value.startupScene).catch((error) => Log.error("Failed to open startup scene", error));
   }
 
-  /** Switch the hosted web sandbox to a user-selected local folder via File System Access API. */
+  /** Open an existing local project folder from the user's disk via File System Access API. */
   async openLocalFolder(): Promise<void> {
     if (!IS_WEB_SANDBOX)
       return;
 
     try {
       await openLocalFolderWorkspace();
-      await this.reloadSandboxWorkspace();
-      Log.info(`Mounted local folder: ${this.project.value?.title ?? "Local Folder"}`);
+      await this.reloadLocalProjectWorkspace();
+      Log.info(`Opened local project: ${this.project.value?.title ?? "Local Folder"}`);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError")
         return;
-      Log.error("Failed to open local folder", error);
+      Log.error("Failed to open local project folder", error);
     }
   }
 
-  /** Return from a mounted local folder back to the bundled demo workspace. */
-  async disconnectLocalFolder(): Promise<void> {
+  /** Reopen a previously opened local project from IndexedDB recent handles. */
+  async openRecentProject(id: string): Promise<void> {
+    if (!IS_WEB_SANDBOX)
+      return;
+
+    try {
+      await openRecentLocalProject(id);
+      await this.reloadLocalProjectWorkspace();
+      Log.info(`Reopened local project: ${this.project.value?.title ?? "Local Folder"}`);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError")
+        return;
+      Log.error("Failed to reopen recent project", error);
+    }
+  }
+
+  /** Pick a local folder on disk, scaffold a new Radian project into it, and open it. */
+  async createLocalProject(title: string): Promise<void> {
+    if (!IS_WEB_SANDBOX)
+      return;
+
+    try {
+      await createNewLocalProject(title);
+      await this.reloadLocalProjectWorkspace();
+      Log.info(`Created local project: ${this.project.value?.title ?? title}`);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError")
+        return;
+      Log.error("Failed to create local project", error);
+    }
+  }
+
+  /** Close the mounted local project and return to the Project Launcher. */
+  async closeLocalProject(): Promise<void> {
     if (!IS_WEB_SANDBOX)
       return;
 
     closeLocalFolderWorkspace();
-    await this.reloadSandboxWorkspace();
-    Log.info("Returned to Radian Sandbox demo workspace");
+    await this.reloadLocalProjectWorkspace();
+    Log.info("Closed local project");
   }
 
-  /** Clear browser-local sandbox overrides and restore the fresh bundled demo scene. */
-  async resetSandboxDemo(): Promise<void> {
-    if (!IS_WEB_SANDBOX)
-      return;
-
-    await resetDemoWorkspace();
-    await this.reloadSandboxWorkspace();
-    Log.info("Reset Radian Sandbox demo workspace");
-  }
-
-  private async reloadSandboxWorkspace(): Promise<void> {
+  private async reloadLocalProjectWorkspace(): Promise<void> {
     if (this.playing.value)
       this.togglePlay();
 
@@ -228,11 +260,15 @@ class EditorState {
       this.close(doc);
 
     this.project.value = await EditorApi.project();
-    document.title = `${this.project.value.title} - Radian Editor`;
+    document.title = webProjectOpen.value ? `${this.project.value.title} - Radian Editor` : "Radian Editor";
     await this.refreshTree();
-    this.playDataReady = this.loadPlayData();
-    if (this.project.value.startupScene)
-      await this.open(this.project.value.startupScene).catch((error) => Log.error("Failed to open startup scene", error));
+    void this.refreshCode();
+    if (webProjectOpen.value) {
+      this.playDataReady = this.loadPlayData();
+      void this.loadInputConfig();
+      if (this.project.value.startupScene)
+        await this.open(this.project.value.startupScene).catch((error) => Log.error("Failed to open startup scene", error));
+    }
   }
 
   /**
