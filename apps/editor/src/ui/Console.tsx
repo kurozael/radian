@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { LogLevel } from "@radian/engine";
+import type { LogLevel } from "@radianengine/engine";
 import { editor, logEntryId } from "../state/editor.ts";
 
 /** Log levels whose lines are hidden. */

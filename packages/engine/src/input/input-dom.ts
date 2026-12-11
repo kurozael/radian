@@ -77,7 +77,7 @@ function mouseName(button: number): string {
  * the game and its UI by the input context's rules (engine `InputRouter`): see {@link InputImpl._mouseButton}. A press
  * or wheel counts when it lands on the attached element or on the game's UI drawn over it (which, in the browser, sits
  * beside the canvas rather than inside it); the UI runtime then says which panel it is on. Installed by
- * `@radian/engine/client`.
+ * `@radianengine/engine/client`.
  */
 export function bindDomInput(input: InputImpl, target: unknown): () => void {
   const element = target as HTMLElement;

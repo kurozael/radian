@@ -6,8 +6,8 @@ import { totalmem } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import { getHeapStatistics } from "node:v8";
 import { createInterface } from "node:readline";
-import { Application, ConsoleSystem, CookieContainer, FileSystem, Game, Language, Log, Physics, Project, ResourceLibrary, Scene, loadSceneJson, type ProjectConfig, type ServerEntry } from "@radian/engine";
-import { FileAssetProvider, FileCookieStore, NodeFileStore } from "@radian/engine/node";
+import { Application, ConsoleSystem, CookieContainer, FileSystem, Game, Language, Log, Physics, Project, ResourceLibrary, Scene, loadSceneJson, type ProjectConfig, type ServerEntry } from "@radianengine/engine";
+import { FileAssetProvider, FileCookieStore, NodeFileStore } from "@radianengine/engine/node";
 import {
   JoinQueue,
   NetworkHost,
@@ -15,7 +15,7 @@ import {
   WebRtcServerTransport,
   shutdownWebRtc,
   type NetworkContext,
-} from "@radian/net/server";
+} from "@radianengine/net/server";
 import { ServerOptionError, parseServerOptions, serverHelp, type ServerOptions } from "./options.ts";
 import { AUTH_OPTIONS, AuthConfigError, createServerAuth } from "./auth.ts";
 import { FixedTicker } from "./ticker.ts";

@@ -102,7 +102,17 @@ export function projectFromEnvironment(options = {}) {
   const fromArgs = flag < 0 ? undefined : argv[flag].includes("=") ? argv[flag].slice(argv[flag].indexOf("=") + 1) : argv[flag + 1];
   const input = fromArgs ?? env.VAST_PROJECT;
   const cwd = options.cwd ?? env.INIT_CWD ?? process.cwd();
-  return readProject(input ? resolveProjectFile(input, cwd) : resolveProjectFile(DEFAULT_PROJECT, REPO_ROOT));
+  if (input)
+    return readProject(resolveProjectFile(input, cwd));
+
+  // Outside the monorepo (e.g., standalone projects created with create-radian), pick the *.project.json in cwd.
+  if (existsSync(cwd) && statSync(cwd).isDirectory()) {
+    const localProjects = readdirSync(cwd).filter((name) => name.endsWith(PROJECT_EXTENSION));
+    if (localProjects.length === 1)
+      return readProject(join(cwd, localProjects[0]));
+  }
+
+  return readProject(resolveProjectFile(DEFAULT_PROJECT, REPO_ROOT));
 }
 
 /**

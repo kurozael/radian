@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConVarFlags, ConsoleSystem, conCmd, conVar } from "@radian/engine";
+import { ConVarFlags, ConsoleSystem, conCmd, conVar } from "@radianengine/engine";
 import { ConsoleNetwork, LoopbackTransport, NetworkContext, type Connection } from "./index.ts";
 
 /** What the test commands saw, in order. */

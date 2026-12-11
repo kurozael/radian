@@ -1,4 +1,4 @@
-// Browser-only: getUserMedia and Web Audio. Exported from "@radian/engine/client".
+// Browser-only: getUserMedia and Web Audio. Exported from "@radianengine/engine/client".
 import { Log } from "../core/log.ts";
 import { WebAudioEngine } from "../audio/web-audio.ts";
 

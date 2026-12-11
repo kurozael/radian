@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { GameObject } from "@radian/engine";
+import type { GameObject } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { getIndexedFiles } from "../state/asset-index.ts";
 import { IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";

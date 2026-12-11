@@ -26,7 +26,7 @@ import {
   register,
   type Renderer,
   type Scene,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 
 /** Prefabs each benchmark kind spawns. */
 const PREFABS: Record<string, string[]> = {

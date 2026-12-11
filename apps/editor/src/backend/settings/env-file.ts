@@ -1,4 +1,4 @@
-import type { SettingsGroupSchema, SettingsSchema, SettingsTargetSchema } from "@radian/engine";
+import type { SettingsGroupSchema, SettingsSchema, SettingsTargetSchema } from "@radianengine/engine";
 
 /** One variable of an exported environment file. */
 export interface EnvEntry {

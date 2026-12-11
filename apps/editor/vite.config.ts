@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import { displayPath, projectAssets, projectFromEnvironment, vastDecorators, vastProject, vastUi } from "@radian/build";
+import { displayPath, projectAssets, projectFromEnvironment, vastDecorators, vastProject, vastUi } from "@radianengine/build";
 import { createEditorApi } from "./src/backend/api.ts";
 import { projectPaths } from "./src/backend/paths.ts";
 
@@ -53,6 +53,6 @@ export default defineConfig({
   ],
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   // IPv4 loopback, as the client's dev server: Firefox cannot join a game server over WebRTC from a page served on [::1].
-  server: { host: "127.0.0.1", port: 5180, strictPort: true },
+  server: { host: "127.0.0.1", port: 5180, strictPort: true, fs: { allow: [import.meta.dirname, project.directory] } },
   build: { target: "es2022", outDir, emptyOutDir: true },
 });

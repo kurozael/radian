@@ -14,7 +14,7 @@ import {
   UISystem,
   Vector3,
   type BBox,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 
 /** Thumbnail size: the hangar card banner's 2:1 aspect (Vast's `ThumbnailWidth` and `ThumbnailHeight`). */
 const WIDTH = 512;

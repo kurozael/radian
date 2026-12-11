@@ -90,7 +90,7 @@ function moduleSource(crate: WasmCrate, bytes: Uint8Array, sourceHash: string): 
     lines.push(base64.slice(i, i + BASE64_LINE));
 
   const crateDir = display(crate.dir);
-  return `import type { EmbeddedWasm } from "@radian/engine";
+  return `import type { EmbeddedWasm } from "@radianengine/engine";
 
 /**
  * The \`${crate.name}\` crate (${crateDir}) compiled to WebAssembly, ${bytes.byteLength.toLocaleString("en-US")} bytes, embedded as base64.

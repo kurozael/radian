@@ -1,4 +1,4 @@
-/** @jsxImportSource @radian/engine */
+/** @jsxImportSource @radianengine/engine */
 import {
   CameraComponent,
   Color,
@@ -16,7 +16,7 @@ import {
   register,
   type Child,
   type Scene,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { ConfirmWindow } from "./vast/confirm-window.tsx";
 import { NotificationHud, NotificationKind, Notifications } from "./vast/notification-hud.tsx";
 import { PlacementGrid } from "./vast/placement-grid.tsx";

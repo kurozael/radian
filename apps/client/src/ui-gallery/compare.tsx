@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { GameObject, Language, Log, PanelComponent, ScreenPanel, Vector2, register, type Child, type Panel, type Rect, type Scene } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { GameObject, Language, Log, PanelComponent, ScreenPanel, Vector2, register, type Child, type Panel, type Rect, type Scene } from "@radianengine/engine/client";
 import { modules } from "virtual:vast-project";
 import "./compare.scss";
 

@@ -1,7 +1,7 @@
 import { Window } from "happy-dom";
 import { render } from "preact";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Color } from "@radian/engine";
+import { Color } from "@radianengine/engine";
 import type { Binding } from "./PropertyEditors.tsx";
 import {
   ColorPickerSwatch,

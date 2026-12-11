@@ -1,9 +1,10 @@
+import { existsSync } from "node:fs";
 import { isAbsolute, resolve, relative, sep } from "node:path";
-import { REPO_ROOT, type ProjectInfo } from "@radian/build";
+import { REPO_ROOT, type ProjectInfo } from "@radianengine/build";
 
 /** Absolute folders the editor backend works with. */
 export interface ProjectPaths {
-  /** The toolchain repository root (where npm workspaces and node_modules live). */
+  /** The toolchain root (monorepo root in workspace dev, or the project directory for standalone npm installs). */
   root: string;
   /** The open project. */
   project: ProjectInfo;
@@ -13,9 +14,12 @@ export interface ProjectPaths {
   builds: string;
 }
 
-/** Paths for an open project; builds go to `builds/<ident>/` under the repository root. */
+/** Paths for an open project; builds go to `builds/<ident>/` in the monorepo or `<project>/builds/` standalone. */
 export function projectPaths(project: ProjectInfo): ProjectPaths {
-  return { root: REPO_ROOT, project, assets: project.assets, builds: resolve(REPO_ROOT, "builds", project.ident) };
+  const inMonorepo = existsSync(resolve(REPO_ROOT, "apps", "editor", "package.json")) && existsSync(resolve(REPO_ROOT, "packages", "engine", "package.json"));
+  const root = inMonorepo ? REPO_ROOT : project.directory;
+  const builds = inMonorepo ? resolve(REPO_ROOT, "builds", project.ident) : resolve(project.directory, "builds");
+  return { root, project, assets: project.assets, builds };
 }
 
 /**

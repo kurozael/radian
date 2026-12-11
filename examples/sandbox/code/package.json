@@ -1,5 +1,5 @@
 {
-  "name": "@radian/sandbox",
+  "name": "@radianengine/sandbox",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,6 @@
     "./client": "./src/client/index.ts"
   },
   "dependencies": {
-    "@radian/engine": "*"
+    "@radianengine/engine": "*"
   }
 }

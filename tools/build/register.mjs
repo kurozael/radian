@@ -3,8 +3,8 @@
 // benchmarks, tools) gets the same object layout as the Vite client and the server bundle. Import it after tsx,
 // since the hook registered last runs first and so sees tsx's output:
 //
-//   node --import tsx --import @radian/build/register file.ts
-//   tsx --import @radian/build/register file.ts
+//   node --import tsx --import @radianengine/build/register file.ts
+//   tsx --import @radianengine/build/register file.ts
 //
 // tsx registers in-thread hooks (module.registerHooks) where Node has them, so this does too; on older Node both
 // fall back to module.register's off-thread hooks (field-hooks.mjs).

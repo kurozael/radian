@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import type { ProjectInfo } from "@radian/build";
+import type { ProjectInfo } from "@radianengine/build";
 import type { AssetEntry } from "./api.ts";
 
 /** Which code entry module a file is compiled into. */
@@ -140,7 +140,7 @@ export function projectNamespace(title: string): string {
 
 /** The source of a new component script: a registered, empty Component subclass ready to fill in. */
 export function scriptTemplate(names: ScriptNames, namespace: string, category: string): string {
-  return `import { Component, property, register } from "@radian/engine";
+  return `import { Component, property, register } from "@radianengine/engine";
 
 /** ${names.title}: describe what this component does. */
 @register(${JSON.stringify(`${namespace}.${names.className}`)}, { title: ${JSON.stringify(names.title)}, category: ${JSON.stringify(category)}, icon: "extension" })

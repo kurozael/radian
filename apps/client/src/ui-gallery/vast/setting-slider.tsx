@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { MathX, Mouse, Panel, hashCombine, type Child, type MousePanelEvent } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { MathX, Mouse, Panel, hashCombine, type Child, type MousePanelEvent } from "@radianengine/engine/client";
 import "./setting-slider.razor.scss";
 
 /**

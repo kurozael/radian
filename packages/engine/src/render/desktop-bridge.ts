@@ -59,7 +59,7 @@ export interface DesktopSteamBridge {
 }
 
 /**
- * Typed bridge exposed on `window.vastDesktop` by the standalone desktop shell (`@radian/desktop`). The web client
+ * Typed bridge exposed on `window.vastDesktop` by the standalone desktop shell (`@radianengine/desktop`). The web client
  * feature-detects this through {@link desktopBridge} and never imports Electron directly.
  */
 export interface DesktopBridge {
@@ -107,7 +107,7 @@ export interface DesktopBridge {
   quit(): void;
 }
 
-/** Return the desktop bridge when running inside `@radian/desktop`, or null in a normal browser. */
+/** Return the desktop bridge when running inside `@radianengine/desktop`, or null in a normal browser. */
 export function desktopBridge(): DesktopBridge | null {
   const candidate = (globalThis as { vastDesktop?: unknown }).vastDesktop;
   if (!candidate || typeof candidate !== "object")

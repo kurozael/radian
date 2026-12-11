@@ -5,7 +5,7 @@ import { AssetDownloads, AssetFetchError } from "./downloads.ts";
 /**
  * An asset pack: many small text assets in one file, so a browser fetches the prefabs, data, model and material
  * descriptors and phrase tables a session needs in one request instead of hundreds. Published builds write them
- * (`@radian/build`'s publish step) under content-hashed names; the boot config lists them.
+ * (`@radianengine/build`'s publish step) under content-hashed names; the boot config lists them.
  */
 export interface AssetPackJson {
   /** {@link ASSET_PACK_VERSION}. */

@@ -15,7 +15,7 @@ import {
   Vector3,
   type GameObject,
   type MousePanelEvent,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 
 /**
  * A ScenePanel showing a turning ship hull in its own scene (gallery-only, in the spirit of Vast's ShipPreview):

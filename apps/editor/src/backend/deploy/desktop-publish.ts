@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { displayPath } from "@radian/build";
+import { displayPath } from "@radianengine/build";
 import type { ProjectPaths } from "../paths.ts";
 import type { CloudflareClient } from "./cloudflare-api.ts";
 import type { ZoneInfo } from "./cloudflare-setup.ts";

@@ -1,9 +1,31 @@
 {
-  "name": "@radian/editor",
+  "name": "@radianengine/editor",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Generic web editor: opens a project, edits its scenes and prefabs with the project's code loaded (and hotloaded), plays in the viewport and publishes builds",
+  "description": "Browser-native WebGPU 3D editor for Radian projects with scene/prefab authoring, inspector, asset browser, play-in-viewport, and live hotload.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git",
+    "directory": "apps/editor"
+  },
+  "homepage": "https://radianengine.com",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "radian-editor": "./bin/radian-editor.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "index.html",
+    "vite.config.ts",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,8 +33,11 @@
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
-    "@radian/engine": "*",
-    "preact": "^11.2.0",
-    "@radian/build": "*"
+    "@radianengine/build": "^0.1.0",
+    "@radianengine/engine": "^0.1.0",
+    "preact": "^11.2.0"
+  },
+  "peerDependencies": {
+    "vite": ">=6.0.0"
   }
 }

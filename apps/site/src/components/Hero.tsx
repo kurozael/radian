@@ -11,7 +11,7 @@ const HERO_SPECS = [
   { val: "MIT", lbl: "Zero Royalties" },
 ];
 
-export function Hero({ cliRef }: { cliRef: RefObject<HTMLDivElement | null> }) {
+export function Hero({ cliRef, onOpenDocs }: { cliRef: RefObject<HTMLDivElement | null>; onOpenDocs: () => void }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -60,8 +60,15 @@ export function Hero({ cliRef }: { cliRef: RefObject<HTMLDivElement | null> }) {
           </div>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary btn-lg" href="#features">
-              Explore Engine <ArrowRightIcon />
+            <a
+              class="btn btn-primary btn-lg"
+              href="/docs"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenDocs();
+              }}
+            >
+              Read Docs <ArrowRightIcon />
             </a>
             <a class="btn btn-play btn-lg" href={brand.editorUrl}>
               <PlayIcon size={12} /> Launch Web Editor

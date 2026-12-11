@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { isIP } from "node:net";
 import { Worker } from "node:worker_threads";
 import type { DataChannel, PeerConnection, Track } from "node-datachannel";
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import {
   AuthError,
   isAccountInfo,

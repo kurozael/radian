@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @radian/engine */
+/** @jsxImportSource @radianengine/engine */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Panel, PanelInputType, RootPanel, TextEntry, UISystem, type MousePanelEvent } from "../ui/index.ts";
 import { GameRootPanel, computeResponsiveScale } from "../ui/screen-panel.ts";

@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { Panel, PanelLibrary, Vector2, hashCombine, type Child, type Rect } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { Panel, PanelLibrary, Vector2, hashCombine, type Child, type Rect } from "@radianengine/engine/client";
 import "./confirm-window.razor.scss";
 
 /** Z-index while open, above the other windows (Vast's `PinnedZIndex`). */

@@ -10,7 +10,7 @@ import {
   type EditorViewportTool,
   type EditorViewportToolControls,
   type GameObject,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { signal } from "@preact/signals";
 import type { EditorDocument } from "../state/document.ts";
 import { ViewportExtensionTools, type ViewportExtensionSync } from "./ViewportExtensionTools.tsx";

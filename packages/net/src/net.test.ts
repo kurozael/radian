@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Angles, Color, Guid, Rotation, Scene, Vector2, Vector3, register } from "@radian/engine";
+import { Angles, Color, Guid, Rotation, Scene, Vector2, Vector3, register } from "@radianengine/engine";
 import {
   ByteReader,
   ByteWriter,

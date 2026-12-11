@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** @jsxImportSource @radian/engine */
+/** @jsxImportSource @radianengine/engine */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Language } from "../core/language.ts";
 import { Scene } from "../core/scene.ts";

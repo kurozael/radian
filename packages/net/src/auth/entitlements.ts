@@ -1,6 +1,6 @@
 // Mid-session entitlement checks through the backend's server-to-server endpoint, cached for at most 60 s (the
 // contract's limit) so a burst of warps by one pilot costs one request.
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import { entitlementFromClaims, type AccountInfo, type Entitlement } from "./account.ts";
 import { normalizeIssuer } from "./game-token.ts";
 

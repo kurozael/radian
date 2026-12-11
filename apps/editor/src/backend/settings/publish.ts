@@ -1,6 +1,6 @@
 import { open, readdir, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { REPO_ROOT } from "@radian/build";
+import { REPO_ROOT } from "@radianengine/build";
 import type { ProjectPaths } from "../paths.ts";
 import { SettingsStore } from "./store.ts";
 

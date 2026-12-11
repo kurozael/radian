@@ -1,4 +1,4 @@
-import type { EmbeddedWasm } from "@radian/engine";
+import type { EmbeddedWasm } from "@radianengine/engine";
 
 /**
  * The `radian-aoi` crate (native/crates/aoi) compiled to WebAssembly, 5,068 bytes, embedded as base64.
@@ -7,7 +7,7 @@ import type { EmbeddedWasm } from "@radian/engine";
 const wasm: EmbeddedWasm = {
   name: "radian-aoi",
   size: 5068,
-  sourceHash: "sha256:11583a8ebae5fbfef8075975bc85d87e05e333183397c09b96b61ddc19d76d2c",
+  sourceHash: "sha256:6552933e1342cd4d3e4148d02fc8a1a8a918a80573413279b8fc4afa63e9b337",
   base64: `
 AGFzbQEAAAABHQRgA39/fwBgAn9/AX9gAX8Bf2AHf39/fHx8fAF/AwcGAQIDAAAABQMBAAIGCAF/AUGAgAQLBzgEBm1lbW9yeQIACmFvaV9mb3JnZXQAABNh
 b2lfcmVidWlsZF9tZW1iZXJzAAEIYW9pX3NjYW4AAgwBAQqhIAbiBQIKfwJ7An8gACgCICEGIAAoAgAhBCABIQogACgCUCELIAAoAlQhB0EAIQECQCAAKAIM

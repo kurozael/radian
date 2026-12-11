@@ -24,7 +24,7 @@
  * helpers in exactly the form above, and leaves anything else alone.
  *
  * Used by every path that lowers decorators: `vastDecorators` (Vite client, editor, vitest), the server bundle
- * (`apps/server/build.mjs`) and the loader hook for tsx (`@radian/build/register`).
+ * (`apps/server/build.mjs`) and the loader hook for tsx (`@radianengine/build/register`).
  */
 
 /** esbuild's field helper, as emitted: the rewrite is exact only against this definition. */
@@ -50,7 +50,7 @@ const IDENTIFIER_NAME = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
  * @typedef {(code: string) => any} FieldParser
  */
 
-/** The parser, loaded on first use so importing `@radian/build` never loads it. */
+/** The parser, loaded on first use so importing `@radianengine/build` never loads it. */
 let parser = null;
 
 /**

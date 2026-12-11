@@ -39,7 +39,7 @@ import {
   type ClientSession,
   type ContentInstallList,
   type InputAction,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { buildDemoScene } from "./demo-scene.ts";
 
 /**

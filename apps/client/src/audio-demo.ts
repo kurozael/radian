@@ -24,7 +24,7 @@ import {
   WebAudioEngine,
   register,
   type Scene,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { FreeCamera } from "./free-camera.ts";
 
 /** Where the emitter circles. */

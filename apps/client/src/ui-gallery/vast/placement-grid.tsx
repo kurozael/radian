@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { Language, PanelComponent, hashCombine, register, type Child } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { Language, PanelComponent, hashCombine, register, type Child } from "@radianengine/engine/client";
 import "./placement-grid.razor.scss";
 
 /** One range ring. */

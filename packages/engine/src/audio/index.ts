@@ -1,5 +1,5 @@
 // Isomorphic audio API (engine Sound, SoundHandle, SoundEvent data, Mixer, sound components). The browser backend that
-// makes it audible is web-audio.ts, installed by "@radian/engine/client"; without it every call is a no-op.
+// makes it audible is web-audio.ts, installed by "@radianengine/engine/client"; without it every call is a no-op.
 export { RangedFloat, RangeType } from "./ranged-float.ts";
 export { AudioPreferences, AudioMeter, Mixer, MixerHandle, type AudioMeterFrame, type MixerJson } from "./mixer.ts";
 export {

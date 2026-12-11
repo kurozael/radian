@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ProjectSettings, projectSettings, property, register, type SettingsSchema } from "@radian/engine";
+import { ProjectSettings, projectSettings, property, register, type SettingsSchema } from "@radianengine/engine";
 import { checkSecretDestination } from "./destinations.ts";
 import { diffEnvKeys, parseEnvKeys, quoteEnvValue } from "./env-file.ts";
 import { maskSecret } from "./secrets.ts";

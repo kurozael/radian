@@ -4,7 +4,7 @@ import { settingsStore } from "./settings/publish.ts";
 
 /** A dedicated server started from the editor for multiplayer testing. */
 interface DedicatedServer {
-  /** The `npm run dev -w @radian/server` process. */
+  /** The `npm run dev -w @radianengine/server` process. */
   process: ChildProcess;
   /** When it was started (ms since epoch). */
   startedAt: number;
@@ -66,7 +66,7 @@ export async function startDedicatedServer(paths: ProjectPaths): Promise<void> {
     starting = false;
   }
 
-  const child = spawn("npm", ["run", "dev", "-w", "@radian/server"], {
+  const child = spawn("npm", ["run", "dev", "-w", "@radianengine/server"], {
     cwd: paths.root,
     shell: process.platform === "win32",
     env: { ...process.env, ...settings.env, FORCE_COLOR: "0", VAST_PROJECT: paths.project.file },

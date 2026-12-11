@@ -1,4 +1,4 @@
-import { Color, MathX, Ray, Rotation, Vector2, Vector3, type GameObject, type Transform } from "@radian/engine";
+import { Color, MathX, Ray, Rotation, Vector2, Vector3, type GameObject, type Transform } from "@radianengine/engine";
 import type { EditorCamera } from "./editor-camera.ts";
 import type { TransformTool } from "../state/editor.ts";
 

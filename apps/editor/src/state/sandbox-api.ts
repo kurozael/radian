@@ -809,7 +809,7 @@ export const SandboxEditorApi = {
     const relPath = folder ? `${normalizePath(folder)}/${fileSlug}.ts` : `src/${fileSlug}.ts`;
     const typeName = `Game.${className}`;
 
-    const content = `import { Component, property, register } from "@radian/engine";
+    const content = `import { Component, property, register } from "@radianengine/engine";
 
 @register("${typeName}")
 export class ${className} extends Component {

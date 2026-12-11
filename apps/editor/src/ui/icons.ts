@@ -1,4 +1,4 @@
-import { MissingComponent, TypeLibrary, type Component, type GameObject } from "@radian/engine";
+import { MissingComponent, TypeLibrary, type Component, type GameObject } from "@radianengine/engine";
 
 /** A Material Symbols icon and the colour it is drawn in. */
 export interface IconSpec {

@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { Panel, RealTime, hashCombine, type Child } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { Panel, RealTime, hashCombine, type Child } from "@radianengine/engine/client";
 import "./notification-hud.razor.scss";
 
 /** Kinds of toast (port of Vast's `NotificationKind`). */

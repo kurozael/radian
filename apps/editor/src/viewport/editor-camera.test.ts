@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BBox, Vector3 } from "@radian/engine";
+import { BBox, Vector3 } from "@radianengine/engine";
 import { DEFAULT_FLY_SPEED, EditorCamera, MAX_FLY_SPEED, MIN_FLY_SPEED, formatCameraSpeed } from "./editor-camera.ts";
 
 describe("EditorCamera fly speed", () => {

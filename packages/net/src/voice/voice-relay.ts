@@ -1,4 +1,4 @@
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import { ByteReader, ByteWriter } from "../bytestream.ts";
 import { MessageType, UNRELIABLE_BUDGET } from "../protocol.ts";
 import { type Connection, NetworkContext, registerMessageHandler } from "../session.ts";

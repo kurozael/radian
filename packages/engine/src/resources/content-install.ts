@@ -2,7 +2,7 @@ import { Log } from "../core/log.ts";
 import { AssetDownloads, AssetFetchError, readBody, type AssetDownload } from "./downloads.ts";
 
 /**
- * The content install list a published build writes (`@radian/build`'s publish step): every file the client can
+ * The content install list a published build writes (`@radianengine/build`'s publish step): every file the client can
  * fetch, so the loading screen downloads the whole game before play, like a launcher's update step.
  */
 export interface ContentInstallList {

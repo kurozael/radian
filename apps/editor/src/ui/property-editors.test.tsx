@@ -20,7 +20,7 @@ import {
   Vector3,
   VolumetricFogVolume,
   register,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import type { EditorDocument } from "../state/document.ts";
 import { Inspector, TransformSection, filterExtraFields } from "./Inspector.tsx";

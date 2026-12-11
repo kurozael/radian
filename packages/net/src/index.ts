@@ -1,5 +1,5 @@
 // Isomorphic networking: safe in the browser, the dedicated server and tests. The node-only server
-// transport lives behind "@radian/net/server".
+// transport lives behind "@radianengine/net/server".
 export { ByteStream, ByteReader, ByteWriter, ByteStreamError } from "./bytestream.ts";
 export {
   Codecs,

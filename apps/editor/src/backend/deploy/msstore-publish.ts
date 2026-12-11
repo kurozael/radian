@@ -1,7 +1,7 @@
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
-import { displayPath } from "@radian/build";
+import { displayPath } from "@radianengine/build";
 import type { ProjectPaths } from "../paths.ts";
 import type { MicrosoftStoreTargetSettings } from "./settings.ts";
 

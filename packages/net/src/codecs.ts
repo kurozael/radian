@@ -1,4 +1,4 @@
-import { Angles, Color, Rotation, TypeLibrary, Vector2, Vector3 } from "@radian/engine";
+import { Angles, Color, Rotation, TypeLibrary, Vector2, Vector3 } from "@radianengine/engine";
 import { ByteReader, ByteStreamError, ByteWriter, VARINT_LIMIT } from "./bytestream.ts";
 
 /** Integers that pack as zigzag varints; anything larger falls back to float64. */

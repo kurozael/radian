@@ -1,4 +1,4 @@
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 
 /**
  * Drift-corrected fixed-rate loop for the dedicated server. Each tick is scheduled against an absolute

@@ -506,7 +506,7 @@ export class GameObject {
   clone(options: CloneOptions = {}): GameObject {
     const serializer = GameObject._serializer;
     if (!serializer)
-      throw new Error("GameObject serializer not installed - import @radian/engine, not core files directly");
+      throw new Error("GameObject serializer not installed - import @radianengine/engine, not core files directly");
 
     let transform = options.transform ?? null;
     if (transform) {

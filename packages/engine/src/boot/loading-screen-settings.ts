@@ -6,7 +6,7 @@ const CSS_COLOR = /^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([^)]*\))$/i;
 
 /**
  * The boot and download screen players see while the web client downloads (the project file's `LoadingScreen` block,
- * read by `@radian/build` when it writes index.html). Laid out like the engine's loading overlay; these pick the art, the
+ * read by `@radianengine/build` when it writes index.html). Laid out like the engine's loading overlay; these pick the art, the
  * words and the colours. Text fields take plain text or a `#token` from the project's localization files.
  */
 @projectSettings("Loading Screen", {

@@ -1,4 +1,4 @@
-import { Component, Game, Guid, Log, Time, type Scene } from "@radian/engine";
+import { Component, Game, Guid, Log, Time, type Scene } from "@radianengine/engine";
 import { ByteReader, ByteWriter } from "./bytestream.ts";
 import {
   DEFAULT_TIMEOUT,

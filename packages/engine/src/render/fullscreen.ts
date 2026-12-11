@@ -10,7 +10,7 @@ function isLocalOrigin(): boolean {
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".localhost");
 }
 
-/** Cached fullscreen state when running inside `@radian/desktop`, kept in sync via IPC. */
+/** Cached fullscreen state when running inside `@radianengine/desktop`, kept in sync via IPC. */
 let desktopFullscreen = false;
 /** Whether we have subscribed to native fullscreen change events on the desktop bridge. */
 let desktopBound = false;
@@ -79,7 +79,7 @@ function syncDesktopFullscreen(): void {
 /**
  * Fullscreen helper for browser and standalone desktop clients. In browsers, entering fullscreen requires a direct user
  * gesture (click or key press), so games call {@link toggle} from a settings toggle or Alt+Enter and
- * {@link requestIfPreferred} from their Play button. Inside `@radian/desktop`, it uses the native OS window bridge.
+ * {@link requestIfPreferred} from their Play button. Inside `@radianengine/desktop`, it uses the native OS window bridge.
  */
 export class Fullscreen {
   /** Whether the player wants fullscreen on launch (saved between sessions; turning fullscreen off clears it). */
@@ -117,7 +117,7 @@ export class Fullscreen {
     return typeof document !== "undefined" && document.fullscreenElement != null;
   }
 
-  /** Request fullscreen (native window in `@radian/desktop`, else the browser Fullscreen API inside a user gesture). */
+  /** Request fullscreen (native window in `@radianengine/desktop`, else the browser Fullscreen API inside a user gesture). */
   static enter(): void {
     const bridge = desktopBridge();
     if (bridge) {

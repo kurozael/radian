@@ -10,7 +10,7 @@ Switching the entire website to any candidate requires a **single 1-line edit** 
 
 ### 1. **Radian** *(Recommended #1)*
 - **Tagline:** *Physically-based 3D & multiplayer for the WebGPU era.*
-- **npm scope:** `@radian/engine`, `@radian/net`, `@radian/editor`
+- **npm scope:** `@radianengine/engine`, `@radianengine/net`, `@radianengine/editor`
 - **CLI scaffold:** `npx create-radian-app`
 - **Domain & GitHub feel:** `radian.dev` · `github.com/radian-engine/radian`
 - **Why it fits:** Bridges 3D spatial math (*radian*) and physically-based light transport (*radiance*). Six letters, spells exactly how it sounds, and projects the precision of a serious native graphics engine while feeling right at home alongside modern TypeScript tools like Vite, Astro, and Zed. Completely genre-agnostic — fits space MMOs, shooters, sims, and interactive worlds alike.
@@ -55,7 +55,7 @@ Switching the entire website to any candidate requires a **single 1-line edit** 
 
 ## Recommendation
 
-**Pick `Radian`** for the strongest combination of memorability, optical/3D-math relevance, clean package ergonomics (`@radian/engine`, `npx create-radian-app`), and unmistakable open-source developer appeal.
+**Pick `Radian`** for the strongest combination of memorability, optical/3D-math relevance, clean package ergonomics (`@radianengine/engine`, `npx create-radian-app`), and unmistakable open-source developer appeal.
 
 ## How to Swap Brand Across the Site
 

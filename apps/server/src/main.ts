@@ -2,9 +2,9 @@
 // games/vast), evaluates its shared and server code, then runs the generic host. Published builds use a
 // generated entry that bundles the same code instead (see build.mjs).
 import { pathToFileURL } from "node:url";
-import { displayPath, projectFromEnvironment } from "@radian/build";
-import { Log, ProjectConfig, type ServerEntry } from "@radian/engine";
-import type { NetworkContext } from "@radian/net/server";
+import { displayPath, projectFromEnvironment } from "@radianengine/build";
+import { Log, ProjectConfig, type ServerEntry } from "@radianengine/engine";
+import type { NetworkContext } from "@radianengine/net/server";
 import { runServer } from "./host.ts";
 
 const info = projectFromEnvironment();

@@ -61,6 +61,18 @@ export function hasLoweredFields(code: string): boolean;
 export function vastProject(project: ProjectInfo, options?: { entries?: Array<"shared" | "client" | "server">; bootScreen?: boolean }): Plugin;
 /** Serves (and optionally copies) a project's assets folder at `/assets/`. */
 export function projectAssets(dir: string, options?: { cacheControl?: string; copy?: boolean }): Plugin;
+/**
+ * Zero-config Vite plugin preset for standalone Radian games: discovers the local `*.project.json`,
+ * lowers TC39 decorators, wires `virtual:vast-project` with hotload, compiles UI stylesheets/fonts,
+ * and serves/copies `/assets/`.
+ */
+export function radian(options?: {
+  project?: string | ProjectInfo;
+  entries?: Array<"shared" | "client" | "server">;
+  bootScreen?: boolean;
+  copyAssets?: boolean;
+  jsxImportSource?: string;
+}): Plugin[];
 
 /** The id apps import to register the project's fonts under their internal family names. */
 export const FONTS_MODULE: string;

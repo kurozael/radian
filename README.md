@@ -6,10 +6,10 @@ Website & live browser editor: **https://radianengine.com** (`https://radianengi
 
 ## Highlights
 
-- **Native WebGPU Forward+ HDR Renderer** (`@radian/engine`): Reverse-Z depth, 16x9x24 clustered compute lighting (up to 512 dynamic lights), cascaded directional + time-sliced local shadow cache, MRT normals/roughness G-buffer, GGX SSR, contact shadows, volumetric froxel fog, AgX/ACES post-processing, and hot-reloadable WGSL shaders with screen-space HDR refraction (`SceneColor_Sample`).
-- **Zero-Install Browser Editor & Addons** (`@radian/editor`): Scene & prefab editing, live F5 playmode, F8 free-camera eject, single-frame stepping, 3D transform gizmos, declarative `@register`/`@property`/`@button` inspector, HDR color picker, and a zero-coupling `EditorExtensions` viewport tool API. Also builds as a static browser sandbox with IndexedDB persistence and File System Access API local folder editing.
-- **Authoritative WebRTC Multiplayer** (`@radian/net`, `@radian/server`): Shared TypeScript entity model, binary codecs, dirty-bitmask replication, rate-limited `@Rpc.host` / `@Rpc.broadcast`, and WASM-accelerated spatial Area-of-Interest streaming.
-- **Multi-Platform Publishing** (`@radian/client`, `@radian/desktop`, `@radian/build`): Ship one codebase to Cloudflare Pages/Workers, Electron WebGPU desktop (Windows, Linux, macOS, SteamPipe, MS Store MSIX), and Linux dedicated servers.
+- **Native WebGPU Forward+ HDR Renderer** (`@radianengine/engine`): Reverse-Z depth, 16x9x24 clustered compute lighting (up to 512 dynamic lights), cascaded directional + time-sliced local shadow cache, MRT normals/roughness G-buffer, GGX SSR, contact shadows, volumetric froxel fog, AgX/ACES post-processing, and hot-reloadable WGSL shaders with screen-space HDR refraction (`SceneColor_Sample`).
+- **Zero-Install Browser Editor & Addons** (`@radianengine/editor`): Scene & prefab editing, live F5 playmode, F8 free-camera eject, single-frame stepping, 3D transform gizmos, declarative `@register`/`@property`/`@button` inspector, HDR color picker, and a zero-coupling `EditorExtensions` viewport tool API. Also builds as a static browser sandbox with IndexedDB persistence and File System Access API local folder editing.
+- **Authoritative WebRTC Multiplayer** (`@radianengine/net`, `@radianengine/server`): Shared TypeScript entity model, binary codecs, dirty-bitmask replication, rate-limited `@Rpc.host` / `@Rpc.broadcast`, and WASM-accelerated spatial Area-of-Interest streaming.
+- **Multi-Platform Publishing** (`@radianengine/client`, `@radianengine/desktop`, `@radianengine/build`): Ship one codebase to Cloudflare Pages/Workers, Electron WebGPU desktop (Windows, Linux, macOS, SteamPipe, MS Store MSIX), and Linux dedicated servers.
 
 ## Repository Structure
 

@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Resource, type PropertyOptions, type SettingsFieldSchema, type SettingsGroupSchema, type SettingsIssue, type SettingsTargetSchema } from "@radian/engine";
+import { Resource, type PropertyOptions, type SettingsFieldSchema, type SettingsGroupSchema, type SettingsIssue, type SettingsTargetSchema } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { IS_WEB_SANDBOX, supportsLocalFolderPicker } from "../state/sandbox-api.ts";
 import { settingsModel as model, type EnvKeyDiff, type ExportPreview } from "../state/settings.ts";

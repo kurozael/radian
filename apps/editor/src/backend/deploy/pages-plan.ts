@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { clientContentSecurityPolicy, clientSecurityHeaders } from "@radian/build";
+import { clientContentSecurityPolicy, clientSecurityHeaders } from "@radianengine/build";
 import { pagesAssetKey } from "./blake3.ts";
 
 /**
@@ -96,7 +96,7 @@ export function cacheControlFor(path: string): string {
  * file). Rules never overlap on Cache-Control: both join every matching rule's values with commas, so an `/assets/*`
  * catch-all would turn the immutable rules into `immutable, no-cache`. Files no rule names get Cloudflare's default,
  * `public, max-age=0, must-revalidate` (revalidated by ETag, like `no-cache`). The Content-Security-Policy (`csp`,
- * `@radian/build`'s `clientContentSecurityPolicy`) goes on the HTML document only, as the publish step's `_headers`
+ * `@radianengine/build`'s `clientContentSecurityPolicy`) goes on the HTML document only, as the publish step's `_headers`
  * does: a worker takes the policy of its own script's response, and the asset worker needs none.
  */
 export function pagesHeadersFile(csp: string = clientContentSecurityPolicy()): string {

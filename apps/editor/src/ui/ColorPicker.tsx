@@ -1,6 +1,6 @@
 import type { JSX, TargetedPointerEvent } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { Color } from "@radian/engine";
+import { Color } from "@radianengine/engine";
 import { EditorPortal } from "./dialog.tsx";
 import type { Binding } from "./PropertyEditors.tsx";
 import "./color-picker.css";

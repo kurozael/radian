@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, generateKeyPairSync, randomBytes } from "node:crypto";
-import type { SecretGenerator, SecretState, SettingsFieldSchema } from "@radian/engine";
+import type { SecretGenerator, SecretState, SettingsFieldSchema } from "@radianengine/engine";
 import { generateOpenSshEd25519, openSshPublicLine, sshFingerprint } from "./openssh.ts";
 
 /** The mask character run shown in place of a secret. */

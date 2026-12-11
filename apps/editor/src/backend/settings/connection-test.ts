@@ -1,4 +1,4 @@
-import type { SettingsTest } from "@radian/engine";
+import type { SettingsTest } from "@radianengine/engine";
 import { maskSecret } from "./secrets.ts";
 
 /** What a Test Connection click reports. */

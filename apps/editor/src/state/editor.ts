@@ -25,7 +25,7 @@ import {
   type InputAction,
   type LogEntry,
   type LogLevel,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { EditorApi, type AssetEntry, type BuildJob, type BuildTargetList, type CodeTree, type ProjectInfo, type ServerStatus } from "./api-client.ts";
 import {
   IS_WEB_SANDBOX,

@@ -1,4 +1,4 @@
-import { Color, Component, Log, Material, ModelRenderer, Rotation, Time, Vector3, button, property, register } from "@radian/engine";
+import { Color, Component, Log, Material, ModelRenderer, Rotation, Time, Vector3, button, property, register } from "@radianengine/engine";
 import { buildPrimitiveModel, type PrimitiveShape } from "./primitives.ts";
 
 /**

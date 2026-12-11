@@ -19,7 +19,7 @@ import {
   Vector3,
   VolumetricFogVolume,
   register,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { drawComponentGizmos } from "./component-gizmos.ts";
 import { EditorCamera } from "./editor-camera.ts";
 import {

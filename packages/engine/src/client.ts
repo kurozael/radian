@@ -11,7 +11,7 @@ export { Mouse, MouseVisibility } from "./input/mouse.ts";
 export { defineClient, type ClientContext, type ClientEntry, type ClientSession } from "./project-client.ts";
 export { WebAudioEngine, type WebAudioOptions, type WebAudioStats } from "./audio/web-audio.ts";
 // Voice chat in the browser: the microphone (capture, push-to-talk and voice detection) and other players' voices
-// (WebCodecs decode, jitter buffer, spatialized into the Voice mixer). The transport is @radian/net's VoiceLink.
+// (WebCodecs decode, jitter buffer, spatialized into the Voice mixer). The transport is @radianengine/net's VoiceLink.
 export { VoiceCapture, type VoiceCaptureState, type VoiceInputDevice } from "./voice/voice-capture.ts";
 export { VoicePlayback, type VoicePlaybackOptions } from "./voice/voice-playback.ts";
 export { VoiceJitterClock } from "./audio/voice-jitter.ts";

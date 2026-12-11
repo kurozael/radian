@@ -1,7 +1,7 @@
 [package]
 name = "radian-aoi"
 version = "0.1.0"
-description = "Area-of-interest refresh kernel for @radian/net: location member index, per-AOI interest scan and known-set diff over flat arrays"
+description = "Area-of-interest refresh kernel for @radianengine/net: location member index, per-AOI interest scan and known-set diff over flat arrays"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true

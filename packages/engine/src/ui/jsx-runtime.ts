@@ -1,7 +1,7 @@
 /**
  * The JSX runtime for engine-style UI: TSX ported from Razor compiles against this, not Preact, so every element
  * becomes a {@link Panel} the way Razor's render tree builder makes one. A file opts in with a leading
- * `jsxImportSource` pragma naming `@radian/engine` (see docs/ui-runtime.md).
+ * `jsxImportSource` pragma naming `@radianengine/engine` (see docs/ui-runtime.md).
  *
  * The runtime only builds plain descriptors ({@link PanelNode}); the owning panel's render tree turns them into
  * panels (see `render-tree.ts`). It has no DOM dependency so it can be imported anywhere.

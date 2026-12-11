@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { GameObject } from "@radian/engine";
+import type { GameObject } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import type { EditorDocument } from "../state/document.ts";
 import { showContextMenu, showMenuAt } from "./popup.tsx";

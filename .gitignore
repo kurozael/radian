@@ -12,3 +12,5 @@ native/target/
 apps/server/data/
 apps/desktop/release/
 /data/
+tools/build/vendor/
+*.tgz

@@ -1,4 +1,4 @@
-import { ShaderRegistry, type ShaderDefinition } from "@radian/engine/client";
+import { ShaderRegistry, type ShaderDefinition } from "@radianengine/engine/client";
 
 /**
  * Clean PBR + Snell screen-space optical refraction shader for the Radian Sandbox demo.

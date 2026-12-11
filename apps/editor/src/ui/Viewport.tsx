@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { BBox, CameraComponent, FovAxis, Input, ModelRenderer, ScreenPanel, Vector2, type GameObject, type Scene } from "@radian/engine/client";
+import { BBox, CameraComponent, FovAxis, Input, ModelRenderer, ScreenPanel, Vector2, type GameObject, type Scene } from "@radianengine/engine/client";
 import { editor } from "../state/editor.ts";
 import { IS_WEB_SANDBOX, recentLocalProjects, removeRecentProject, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
 import type { EditorDocument } from "../state/document.ts";

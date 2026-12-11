@@ -1,4 +1,4 @@
-import { Guid, Log } from "@radian/engine";
+import { Guid, Log } from "@radianengine/engine";
 import { ByteReader, ByteWriter } from "../bytestream.ts";
 import { type Connection, NetworkContext, registerMessageHandler } from "../session.ts";
 import type { AudioUplink } from "../transport/types.ts";

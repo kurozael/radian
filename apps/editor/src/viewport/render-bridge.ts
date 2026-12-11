@@ -1,5 +1,5 @@
-import { CameraComponent, Color, FovAxis, ProjectSettings, RenderingSettings, type GameObject, type Scene } from "@radian/engine";
-import { Renderer, WebGPUUnavailableError, gizmoLines } from "@radian/engine/client";
+import { CameraComponent, Color, FovAxis, ProjectSettings, RenderingSettings, type GameObject, type Scene } from "@radianengine/engine";
+import { Renderer, WebGPUUnavailableError, gizmoLines } from "@radianengine/engine/client";
 import type { EditorCamera } from "./editor-camera.ts";
 import type { LineSink } from "./gizmo.ts";
 

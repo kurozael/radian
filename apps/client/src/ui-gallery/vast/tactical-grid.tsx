@@ -1,5 +1,5 @@
-/** @jsxImportSource @radian/engine */
-import { CameraComponent, Language, MathX, PanelComponent, Rotation, Time, Transform, Vector3, hashCombine, register, type Child } from "@radian/engine/client";
+/** @jsxImportSource @radianengine/engine */
+import { CameraComponent, Language, MathX, PanelComponent, Rotation, Time, Transform, Vector3, hashCombine, register, type Child } from "@radianengine/engine/client";
 import "./tactical-grid.razor.scss";
 
 /** One range ring. */

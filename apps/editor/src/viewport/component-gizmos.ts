@@ -1,4 +1,4 @@
-import { drawSceneGizmos, type GameObject } from "@radian/engine";
+import { drawSceneGizmos, type GameObject } from "@radianengine/engine";
 
 /** What the viewport shows this frame, for {@link drawComponentGizmos}. */
 export interface ComponentGizmoFrame {

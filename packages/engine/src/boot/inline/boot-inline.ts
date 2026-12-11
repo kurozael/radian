@@ -1,5 +1,5 @@
 /**
- * The boot screen's first stage, inlined into index.html by `@radian/build` (bundled and minified with esbuild) so the
+ * The boot screen's first stage, inlined into index.html by `@radianengine/build` (bundled and minified with esbuild) so the
  * screen is on the page from the first paint, before the bundle has downloaded. It reads the {@link BootConfig}, picks
  * the player's language, builds the screen (laid out like the engine's loading overlay: the game's art full screen, its
  * name top left, the load's progress bottom right) and, in published builds, downloads the bundle's scripts and

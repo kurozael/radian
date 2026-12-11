@@ -20,7 +20,7 @@ import {
   Vector3,
   register,
   type Scene,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { FreeCamera } from "./free-camera.ts";
 
 /** Shows the physics world's body counts and step time - demo only. */

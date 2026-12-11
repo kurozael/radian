@@ -4,7 +4,7 @@ import { MemoryRecordStore, type RecordStore } from "./record-store.ts";
 
 /**
  * Synchronous storage behind a {@link BaseFileSystem}. Paths are relative, forward-slashed and already normalized.
- * The dedicated server uses a folder on disk (`NodeFileStore` in `@radian/engine/node`); the browser keeps files in
+ * The dedicated server uses a folder on disk (`NodeFileStore` in `@radianengine/engine/node`); the browser keeps files in
  * IndexedDB (`IndexedDbFileStore`, loaded into memory by {@link FileSystem.preloadData}).
  */
 export interface FileStore {

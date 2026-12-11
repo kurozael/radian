@@ -9,8 +9,8 @@
 // credentials or network access. Prints the log as it runs and exits non-zero when anything fails.
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
-import { displayPath, projectFromEnvironment, REPO_ROOT } from "@radian/build";
-import { DEFAULT_SERVER_TARGET, SERVER_TARGETS } from "@radian/server/publish";
+import { displayPath, projectFromEnvironment, REPO_ROOT } from "@radianengine/build";
+import { DEFAULT_SERVER_TARGET, SERVER_TARGETS } from "@radianengine/server/publish";
 import { join, resolve } from "node:path";
 import { publish } from "./builder.ts";
 import { startCloudflarePublish, startSteamPublish } from "./deploy/deploy.ts";

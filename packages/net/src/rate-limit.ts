@@ -1,4 +1,4 @@
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import type { Connection } from "./session.ts";
 
 /**

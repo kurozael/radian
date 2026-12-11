@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
-import { displayPath, projectAssets, projectFromEnvironment, vastDecorators, vastProject, vastUi } from "@radian/build";
+import { displayPath, projectAssets, projectFromEnvironment, vastDecorators, vastProject, vastUi } from "@radianengine/build";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 

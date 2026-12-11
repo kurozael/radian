@@ -213,7 +213,7 @@ export const Project = {
 export interface ServerContext<TSession = unknown> {
   /** The authoritative scene, already holding the startup scene when there is one. */
   readonly scene: Scene;
-  /** The host network session (`NetworkContext` from @radian/net). */
+  /** The host network session (`NetworkContext` from @radianengine/net). */
   readonly session: TSession;
   /** The project being served. */
   readonly project: ProjectConfig;
@@ -223,7 +223,7 @@ export interface ServerContext<TSession = unknown> {
   readonly env: Readonly<Record<string, string | undefined>>;
 }
 
-/** Structural slice of an account handed to {@link ServerEntry.profile} (matches `AccountInfo` in `@radian/net`). */
+/** Structural slice of an account handed to {@link ServerEntry.profile} (matches `AccountInfo` in `@radianengine/net`). */
 export interface ServerProfileAccount {
   /** Stable account id, e.g. `acc_<base32>` in token mode or `dev:<name>` in dev mode. */
   readonly id: string;
@@ -261,8 +261,8 @@ export function defineServer<TSession = unknown, TAccount = ServerProfileAccount
   return entry;
 }
 
-/** Marker for the client entry shape, which lives in `@radian/engine/client` because it needs the renderer. */
+/** Marker for the client entry shape, which lives in `@radianengine/engine/client` because it needs the renderer. */
 export interface ClientEntryLike {
-  /** See `ClientEntry.start` in `@radian/engine/client`. */
+  /** See `ClientEntry.start` in `@radianengine/engine/client`. */
   start?(context: never): unknown;
 }

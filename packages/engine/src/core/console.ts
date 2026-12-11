@@ -212,7 +212,7 @@ export const ConsoleSystem = {
   /** Who runs the current console line (engine `ConsoleSystem.Caller`): null for this process's own console. */
   caller: null as ConsoleCaller | null,
 
-  /** The network connection behind {@link caller} (a `Connection` of `@radian/net`), or null for the local console. */
+  /** The network connection behind {@link caller} (a `Connection` of `@radianengine/net`), or null for the local console. */
   callerConnection: null as unknown,
 
   /** Run `fn` with {@link caller} and {@link callerConnection} set, restoring them afterwards. */

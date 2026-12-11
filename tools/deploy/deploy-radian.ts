@@ -68,11 +68,11 @@ function runOrThrow(cmd: string, args: string[], env: NodeJS.ProcessEnv = proces
 }
 
 function buildAndStage(opts: DeployOptions): void {
-  console.log("[radian] 1/3 Building Radian website (@radian/site)...");
-  runOrThrow("npm", ["run", "build", "-w", "@radian/site"]);
+  console.log("[radian] 1/3 Building Radian website (@radianengine/site)...");
+  runOrThrow("npm", ["run", "build", "-w", "@radianengine/site"]);
 
   console.log(`[radian] 2/3 Building hosted WebGPU editor (local-disk mode, base=/editor/)...`);
-  runOrThrow("npm", ["run", "build", "-w", "@radian/editor"], {
+  runOrThrow("npm", ["run", "build", "-w", "@radianengine/editor"], {
     ...process.env,
     VAST_PROJECT: opts.project,
     VITE_EDITOR_WEB: "1",

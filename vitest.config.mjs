@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { vastDecorators } from "@radian/build";
+import { vastDecorators } from "@radianengine/build";
 
 export default defineConfig({
   plugins: [vastDecorators()],

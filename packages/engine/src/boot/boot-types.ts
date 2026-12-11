@@ -1,5 +1,5 @@
 /**
- * The boot screen's contract between the build (`@radian/build` writes {@link BootConfig} into index.html), the inline
+ * The boot screen's contract between the build (`@radianengine/build` writes {@link BootConfig} into index.html), the inline
  * boot script (draws the screen from the first paint and downloads the bundle) and the engine's `BootScreen`, which
  * takes the screen over once the bundle runs. Data only, plus the one storage key both sides read.
  */

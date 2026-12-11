@@ -5,8 +5,8 @@ import { existsSync, readdirSync } from "node:fs";
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { RECOMMENDED_NODE_MAJOR, directoryEntries, writeTarGz, type ServerTargetId } from "@radian/server/publish";
-import { clientContentSecurityPolicy, displayPath, projectServers } from "@radian/build";
+import { RECOMMENDED_NODE_MAJOR, directoryEntries, writeTarGz, type ServerTargetId } from "@radianengine/server/publish";
+import { clientContentSecurityPolicy, displayPath, projectServers } from "@radianengine/build";
 import type { ProjectPaths } from "../paths.ts";
 import { publish, type BuildJob, type BuildManifest, type BuildOptions } from "../builder.ts";
 import { publishSettings, settingsStore } from "../settings/publish.ts";
@@ -327,7 +327,7 @@ async function planClient(paths: ProjectPaths, settings: DeploySettingsValues, b
 }
 
 /**
- * The Content-Security-Policy for a client build (`@radian/build`): its inline loader hashed from the built index.html,
+ * The Content-Security-Policy for a client build (`@radianengine/build`): its inline loader hashed from the built index.html,
  * and `connect-src` for the account backend (every URL among the project settings' client values) and the project's
  * game servers, as the publish step wrote it into the build's own `_headers`.
  */

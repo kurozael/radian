@@ -1,0 +1,36 @@
+{
+  "name": "create-radian",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Scaffold a new Radian Engine TypeScript & WebGPU 3D game project with zero-config Vite and browser editor.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git",
+    "directory": "packages/create-radian"
+  },
+  "homepage": "https://radianengine.com",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "create-radian": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "radian",
+    "webgpu",
+    "game-engine",
+    "3d",
+    "typescript",
+    "vite",
+    "starter"
+  ]
+}

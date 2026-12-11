@@ -1,11 +1,14 @@
 import { build as esbuild, transform } from "esbuild";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { REPO_ROOT, contentHash } from "./project.mjs";
 import { projectFonts } from "./styles.mjs";
 
 /** The engine's boot screen sources (inline script, stylesheet, default phrases). */
-const ENGINE_BOOT = join(REPO_ROOT, "packages", "engine", "src", "boot");
+const BUILD_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ENGINE_BOOT = join(REPO_ROOT, "packages", "engine", "src", "boot");
+const ENGINE_BOOT = existsSync(REPO_ENGINE_BOOT) ? REPO_ENGINE_BOOT : join(BUILD_DIR, "vendor", "boot");
 
 /** Version of the boot config; mirrors `BOOT_CONFIG_VERSION` in packages/engine/src/boot/boot-types.ts. */
 export const BOOT_CONFIG_VERSION = 1;

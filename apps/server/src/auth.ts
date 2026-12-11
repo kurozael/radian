@@ -1,8 +1,8 @@
 // Sign-in options for the dedicated server: `--auth-issuer` verifies the backend's game tokens, `--auth dev` trusts the
 // client. Kept out of host.ts so the account policy can be tested on its own.
 import { parseArgs } from "node:util";
-import { Log } from "@radian/engine";
-import { AccountAuth, GAME_TOKEN_AUDIENCE, normalizeIssuer } from "@radian/net/server";
+import { Log } from "@radianengine/engine";
+import { AccountAuth, GAME_TOKEN_AUDIENCE, normalizeIssuer } from "@radianengine/net/server";
 import type { ServerOptionSpec } from "./options.ts";
 
 /** The sign-in options {@link createServerAuth} reads, in `--help` order. */

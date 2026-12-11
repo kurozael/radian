@@ -12,7 +12,7 @@ export interface InputAction {
 }
 
 /**
- * Connects {@link Input} to a platform's event source. The browser binder (`@radian/engine/client`) listens to the DOM;
+ * Connects {@link Input} to a platform's event source. The browser binder (`@radianengine/engine/client`) listens to the DOM;
  * the dedicated server installs none, so every query reads as "nothing pressed", like the engine's dedicated server.
  */
 export type InputBinder = (input: InputImpl, element: unknown) => () => void;

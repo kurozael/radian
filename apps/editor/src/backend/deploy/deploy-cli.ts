@@ -16,7 +16,7 @@
 import { createInterface } from "node:readline/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { displayPath, projectFromEnvironment } from "@radian/build";
+import { displayPath, projectFromEnvironment } from "@radianengine/build";
 import { projectPaths } from "../paths.ts";
 import { deploySteps, destinationOf, startDeploy, startDesktopPublish, startMsStorePublish, startSteamPublish } from "./deploy.ts";
 import { readDeploySettings } from "./settings.ts";

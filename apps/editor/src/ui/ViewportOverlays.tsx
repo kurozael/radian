@@ -17,7 +17,7 @@ import {
   type Component,
   type GameObject,
   type Scene,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import type { EditorDocument } from "../state/document.ts";
 import type { EditorCamera } from "../viewport/editor-camera.ts";

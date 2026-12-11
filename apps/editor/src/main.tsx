@@ -1,5 +1,5 @@
 import { render } from "preact";
-import { Log, Physics, ResourceLibrary } from "@radian/engine";
+import { Log, Physics, ResourceLibrary } from "@radianengine/engine";
 import { App } from "./ui/App.tsx";
 import { editor } from "./state/editor.ts";
 import { EDITOR_BASE_URL, IS_WEB_SANDBOX, sandboxAssetUrl, sandboxReadBinary, sandboxReadText } from "./state/sandbox-api.ts";

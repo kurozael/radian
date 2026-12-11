@@ -1,4 +1,4 @@
-import { Angles, Component, Input, MathX, Time, Vector3, property, register } from "@radian/engine/client";
+import { Angles, Component, Input, MathX, Time, Vector3, property, register } from "@radianengine/engine/client";
 
 /**
  * Debug fly camera: hold right mouse (or lock the pointer) to look, WASD to move, Space/Ctrl for up

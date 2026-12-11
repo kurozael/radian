@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { displayPath } from "@radian/build";
+import { displayPath } from "@radianengine/build";
 import type { ProjectPaths } from "../paths.ts";
 import { CommandAbortedError, type CommandRunner } from "./command.ts";
 import type { SteamTargetSettings } from "./settings.ts";

@@ -2,9 +2,10 @@ import { transform, version as esbuildVersion } from "esbuild";
 import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REPO_ROOT, contentHash, readProject } from "./project.mjs";
+import { REPO_ROOT, contentHash, projectFromEnvironment, readProject, resolveProjectFile } from "./project.mjs";
 import { bootScreenHtml } from "./boot-screen.mjs";
 import { inlineLoweredFields } from "./class-fields.mjs";
+import { vastUi } from "./styles.mjs";
 
 export { REPO_ROOT, DEFAULT_PROJECT, PROJECT_EXTENSION, resolveProjectFile, readProject, projectFromEnvironment, displayPath, contentHash } from "./project.mjs";
 export { vastUi, panelCss, panelImporter, readFontInfo, projectFontFaces, FONTS_MODULE } from "./styles.mjs";
@@ -136,7 +137,7 @@ export function vastProject(project, options = {}) {
       const codeObject = ["shared", "client", "server"].map((kind) => `${kind}: ${entries.some(([k]) => k === kind) ? `__${kind}` : "null"}`).join(", ");
       const reassign = entries.map(([kind], i) => `    if (modules[${i}]) code.${kind} = modules[${i}];`).join("\n");
 
-      return `import { Hotload, Log, Project, ProjectConfig } from "@radian/engine";
+      return `import { Hotload, Log, Project, ProjectConfig } from "@radianengine/engine";
 ${imports}
 
 /** The open project's settings (${importPath(relative(REPO_ROOT, project.file))}). */
@@ -315,4 +316,52 @@ export function projectAssets(dir, options = {}) {
         cpSync(dir, join(outDir, "assets"), { recursive: true, filter: (src) => !src.includes(`${sep}.import-cache`) });
     },
   };
+}
+
+/**
+ * Zero-config Vite plugin preset for standalone Radian games.
+ * Discovers the local `*.project.json`, lowers TC39 decorators (`@property`, `@replicated`),
+ * wires `virtual:vast-project` with hotload, compiles UI stylesheets/fonts, and serves/copies `/assets/`.
+ * @param {{
+ *   project?: string | import("./index.d.ts").ProjectInfo,
+ *   entries?: Array<"shared" | "client" | "server">,
+ *   bootScreen?: boolean,
+ *   copyAssets?: boolean,
+ *   jsxImportSource?: string,
+ * }} [options]
+ * @returns {import("vite").Plugin[]}
+ */
+export function radian(options = {}) {
+  const project =
+    typeof options.project === "string"
+      ? readProject(resolveProjectFile(options.project, process.cwd()))
+      : options.project ?? projectFromEnvironment();
+
+  const defaults = {
+    name: "radian:defaults",
+    config(userConfig) {
+      return {
+        oxc: userConfig.oxc ?? {
+          jsx: {
+            runtime: "automatic",
+            importSource: options.jsxImportSource ?? "@radianengine/engine",
+          },
+        },
+        build: {
+          target: userConfig.build?.target ?? "es2022",
+        },
+      };
+    },
+  };
+
+  return [
+    defaults,
+    vastDecorators(),
+    vastProject(project, {
+      entries: options.entries ?? ["shared", "client"],
+      bootScreen: options.bootScreen ?? false,
+    }),
+    vastUi(project),
+    projectAssets(project.assets, { copy: options.copyAssets ?? true }),
+  ];
 }

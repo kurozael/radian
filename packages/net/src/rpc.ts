@@ -1,4 +1,4 @@
-import { Guid, Log, TypeLibrary, stableHash } from "@radian/engine";
+import { Guid, Log, TypeLibrary, stableHash } from "@radianengine/engine";
 import { ByteReader, ByteWriter } from "./bytestream.ts";
 import { readArgs, writeArgs } from "./codecs.ts";
 import { MessageType } from "./protocol.ts";

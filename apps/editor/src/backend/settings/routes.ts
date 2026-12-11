@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { existsSync, readFileSync, unwatchFile, watchFile } from "node:fs";
-import type { SettingsGroupSchema } from "@radian/engine";
+import type { SettingsGroupSchema } from "@radianengine/engine";
 import type { ProjectPaths } from "../paths.ts";
 import { runSettingsAction } from "./actions.ts";
 import { runConnectionTest } from "./connection-test.ts";

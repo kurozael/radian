@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ProjectInfo } from "@radian/build";
+import type { ProjectInfo } from "@radianengine/build";
 import { codeRoot, createScript, entryFor, exportLine, projectNamespace, safeCodePath, scriptNames, scriptTemplate } from "./code.ts";
 
 /** Temporary project folders made by {@link fakeProject}, removed after each test. */
@@ -50,7 +50,7 @@ describe("editor New Script", () => {
     const source = scriptTemplate(scriptNames("spinner"), "MyGame", "My Game");
     expect(source).toContain('@register("MyGame.Spinner"');
     expect(source).toContain("export class Spinner extends Component");
-    expect(source).toContain('from "@radian/engine"');
+    expect(source).toContain('from "@radianengine/engine"');
   });
 
   it("finds the code folder and the entry that owns a file", () => {

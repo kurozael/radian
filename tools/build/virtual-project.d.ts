@@ -1,7 +1,7 @@
 // Types for the module `vastProject()` (tools/build/index.mjs) generates in the editor and the client.
 declare module "virtual:vast-project" {
-  import type { ProjectConfig } from "@radian/engine";
-  import type { ClientEntry } from "@radian/engine/client";
+  import type { ProjectConfig } from "@radianengine/engine";
+  import type { ClientEntry } from "@radianengine/engine/client";
 
   /** The open project's settings. */
   export const project: ProjectConfig;

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
-import type { SecretState, SettingsFieldSchema, SettingsGroupSchema, SettingsSchema } from "@radian/engine";
+import type { SecretState, SettingsFieldSchema, SettingsGroupSchema, SettingsSchema } from "@radianengine/engine";
 import { planEnv, renderEnv, type EnvPlan } from "./env-file.ts";
 import { ed25519PublicInfo, generateSecret, looksLikeCredential, secretState } from "./secrets.ts";
 import { ensurePrivateDir, projectUserDir, readJsonFile, writeFileAtomic } from "./user-files.ts";

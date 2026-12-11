@@ -13,7 +13,7 @@ export interface StoredRecord {
 /**
  * A keyed record database: JSON records grouped by kind, written in atomic transactions. The game's world save on a
  * dedicated server (`FileSystem.data.openRecords`), where the Node store is SQLite (`SqliteRecordStore` in
- * `@radian/engine/node`): one file in the data folder, so a save writes only the records that changed instead of
+ * `@radianengine/engine/node`): one file in the data folder, so a save writes only the records that changed instead of
  * rewriting a whole file. Elsewhere (tests, the browser) it is {@link MemoryRecordStore}.
  *
  * Writes outside {@link begin} / {@link commit} apply one at a time; inside, they become visible to a reader of the

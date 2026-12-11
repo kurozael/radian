@@ -13,7 +13,7 @@ import { builtinModules } from "node:module";
 import { parseArgs } from "node:util";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { displayPath, inlineLoweredFields, projectFromEnvironment } from "@radian/build";
+import { displayPath, inlineLoweredFields, projectFromEnvironment } from "@radianengine/build";
 
 /** Packages left external; keep in step with SERVER_EXTERNAL_PACKAGES in src/publish/package-server.ts. */
 const EXTERNAL_PACKAGES = ["node-datachannel"];
@@ -28,7 +28,7 @@ const entry = `
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Application, ProjectConfig } from "@radian/engine";
+import { Application, ProjectConfig } from "@radianengine/engine";
 import projectJson from ${specifier(project.file)} with { type: "json" };
 ${project.code.shared ? `import ${specifier(project.code.shared)};` : ""}
 ${project.code.server ? `import serverEntry from ${specifier(project.code.server)};` : "const serverEntry = null;"}

@@ -1,15 +1,37 @@
 {
-  "name": "@radian/net",
+  "name": "@radianengine/net",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Vast networking: ByteStream, codecs, Connection/Networking/Rpc and WebRTC transports",
+  "description": "Radian Networking: authoritative snapshot replication, typed RPCs, WASM AOI kernel, and WebRTC transports.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git",
+    "directory": "packages/net"
+  },
+  "homepage": "https://radianengine.com",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./server": "./src/server.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "source": "./src/server.ts",
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
   },
   "dependencies": {
-    "@radian/engine": "*",
+    "@radianengine/engine": "^0.1.0",
     "jose": "^6.2.19",
     "node-datachannel": "^0.33.7"
   }

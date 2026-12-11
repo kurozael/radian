@@ -93,7 +93,7 @@ function defaultLoadSteamworks(): SteamworksModule {
 }
 
 /**
- * Main-process Steamworks wrapper for Steam builds of `@radian/desktop`. Lazily loads `steamworks.js` so standalone
+ * Main-process Steamworks wrapper for Steam builds of `@radianengine/desktop`. Lazily loads `steamworks.js` so standalone
  * (non-Steam) builds never depend on Steam DLLs or a running Steam client.
  */
 /**

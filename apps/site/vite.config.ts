@@ -13,7 +13,7 @@ function injectBrandHtml(): Plugin {
 }
 
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [injectBrandHtml()],
   oxc: {
     jsx: {

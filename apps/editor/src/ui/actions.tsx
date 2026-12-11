@@ -1,4 +1,4 @@
-import { Log, type GameObject } from "@radian/engine";
+import { Log, type GameObject } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { EditorApi, type AssetEntry } from "../state/api-client.ts";
 import { askText } from "./dialog.tsx";

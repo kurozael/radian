@@ -1,5 +1,5 @@
 {
-  "name": "@radian/client",
+  "name": "@radianengine/client",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@radian/engine": "*"
+    "@radianengine/engine": "*"
   },
   "devDependencies": {
-    "@radian/build": "*"
+    "@radianengine/build": "*"
   }
 }

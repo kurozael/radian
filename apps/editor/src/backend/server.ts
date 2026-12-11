@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
-import { projectFromEnvironment } from "@radian/build";
+import { projectFromEnvironment } from "@radianengine/build";
 import { createEditorApi } from "./api.ts";
 import { projectPaths, safeAssetPath } from "./paths.ts";
 

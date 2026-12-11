@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Component, Scene, property, register } from "@radian/engine";
+import { Component, Scene, property, register } from "@radianengine/engine";
 import { editor } from "./editor.ts";
 import type { EditorDocument } from "./document.ts";
 

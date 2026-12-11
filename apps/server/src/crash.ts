@@ -1,5 +1,5 @@
 import type { EventEmitter } from "node:events";
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 
 /** What {@link installCrashHandlers} needs from the server. */
 export interface CrashHandlerOptions {

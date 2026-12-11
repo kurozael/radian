@@ -8,7 +8,7 @@ import {
   type EditorViewportTool,
   type EditorViewportToolControls,
   type GameObject,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import type { EditorDocument } from "../state/document.ts";
 import { editor } from "../state/editor.ts";
 import { ColorPickerPopover } from "./ColorPicker.tsx";

@@ -1,4 +1,4 @@
-/** @jsxImportSource @radian/engine */
+/** @jsxImportSource @radianengine/engine */
 import {
   AmbientLight,
   Bloom,
@@ -30,7 +30,7 @@ import {
   type Panel,
   type PanelEvent,
   type Scene,
-} from "@radian/engine/client";
+} from "@radianengine/engine/client";
 import { HUD } from "./vast/hud.tsx";
 import { NotificationHud, NotificationKind, Notifications } from "./vast/notification-hud.tsx";
 import { SettingSlider } from "./vast/setting-slider.tsx";

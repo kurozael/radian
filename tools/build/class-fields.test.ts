@@ -152,17 +152,17 @@ describe("inlineLoweredFields", () => {
     expect(hasFastProperties(run(code) as object)).toBe(true);
   });
 
-  it("covers the tsx path through @radian/build/register", () => {
-    const script = `import { TypeLibrary } from "@radian/engine";\nimport "@radian/sandbox";\n${LAYOUT_CHECK}`;
-    expect(runNode(["--import", "tsx", "--import", "@radian/build/register", "--input-type=module", "-e", script])).toEqual(ALL_FAST);
+  it("covers the tsx path through @radianengine/build/register", () => {
+    const script = `import { TypeLibrary } from "@radianengine/engine";\nimport "@radianengine/sandbox";\n${LAYOUT_CHECK}`;
+    expect(runNode(["--import", "tsx", "--import", "@radianengine/build/register", "--input-type=module", "-e", script])).toEqual(ALL_FAST);
   }, 120_000);
 
   it("covers an esbuild bundle (the server build)", async () => {
     const dir = mkdtempSync(join(tmpdir(), "vast-fields-"));
     try {
       const outfile = join(dir, "bundle.mjs");
-      const contents = `import { TypeLibrary } from "@radian/engine";\nimport "@radian/sandbox";\n${LAYOUT_CHECK}`;
-      const result = await build({ stdin: { contents, resolveDir: REPO_ROOT, sourcefile: "layout-check.ts", loader: "ts" }, bundle: true, platform: "node", format: "esm", target: "es2022", write: false, outfile, external: ["node-datachannel"], logLevel: "silent", banner: { js: "import { createRequire as __vastCreateRequire } from 'node:module'; const require = __vastCreateRequire(import.meta.url);" } });
+      const contents = `import { TypeLibrary } from "@radianengine/engine";\nimport "@radianengine/sandbox";\n${LAYOUT_CHECK}`;
+      const result = await build({ stdin: { contents, resolveDir: REPO_ROOT, sourcefile: "layout-check.ts", loader: "ts" }, bundle: true, platform: "node", format: "esm", target: "es2022", conditions: ["source"], write: false, outfile, external: ["node-datachannel"], logLevel: "silent", banner: { js: "import { createRequire as __vastCreateRequire } from 'node:module'; const require = __vastCreateRequire(import.meta.url);" } });
       const bundled = result.outputFiles[0].text;
       const rewritten = await inlineLoweredFields(bundled);
       expect(rewritten!.fields).toBeGreaterThan(50);

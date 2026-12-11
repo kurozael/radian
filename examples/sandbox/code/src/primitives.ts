@@ -1,4 +1,4 @@
-import { Material, Mesh, Model, SimpleVertex, Vector2, Vector3 } from "@radian/engine";
+import { Material, Mesh, Model, SimpleVertex, Vector2, Vector3 } from "@radianengine/engine";
 
 export type PrimitiveShape = "box" | "sphere" | "torus" | "octahedron" | "cylinder" | "plane";
 

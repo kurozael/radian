@@ -1,4 +1,4 @@
-import { ConVarFlags, ConsoleSystem, Log, splitConsoleLine, type ConsoleCaller, type ConVarEntry } from "@radian/engine";
+import { ConVarFlags, ConsoleSystem, Log, splitConsoleLine, type ConsoleCaller, type ConVarEntry } from "@radianengine/engine";
 import { ByteWriter } from "./bytestream.ts";
 import { NetworkContext, registerMessageHandler, type Connection } from "./session.ts";
 
@@ -18,7 +18,7 @@ const MAX_LINE = 2048;
 
 /**
  * Console networking: replicated variables follow the host, and server commands typed on a client run on the host as
- * that client. Installed by importing `@radian/net`; game code decides who is an admin through {@link isAdmin}.
+ * that client. Installed by importing `@radianengine/net`; game code decides who is an admin through {@link isAdmin}.
  *
  * - When a client finishes loading, the host sends every {@link ConVarFlags.Replicated} variable; afterwards each change
  *   on the host is broadcast. Clients apply them with `ConsoleSystem.applyReplicated` and refuse local changes.

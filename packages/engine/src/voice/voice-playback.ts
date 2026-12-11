@@ -1,4 +1,4 @@
-// Browser-only: WebCodecs and Web Audio. Exported from "@radian/engine/client".
+// Browser-only: WebCodecs and Web Audio. Exported from "@radianengine/engine/client".
 import { Log } from "../core/log.ts";
 import { Mixer } from "../audio/mixer.ts";
 import { Sound } from "../audio/sound.ts";

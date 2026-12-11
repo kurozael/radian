@@ -10,7 +10,7 @@ import {
   type SettingsIssue,
   type SettingsSchema,
   type SettingsTargetSchema,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { editor } from "./editor.ts";
 import { IS_WEB_SANDBOX } from "./sandbox-api.ts";
 import {

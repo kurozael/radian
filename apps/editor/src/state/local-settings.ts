@@ -1,4 +1,4 @@
-import { ProjectSettings, type SecretState, type SettingsFieldSchema, type SettingsGroupSchema, type SettingsSchema } from "@radian/engine";
+import { ProjectSettings, type SecretState, type SettingsFieldSchema, type SettingsGroupSchema, type SettingsSchema } from "@radianengine/engine";
 import { getMountedProjectMeta, readLocalSecrets, readProjectRootText, writeLocalSecrets, writeProjectRootText } from "./sandbox-api.ts";
 import type { ExportPreview, GroupServerState, SettingsServerState } from "./settings.ts";
 

@@ -12,7 +12,7 @@ import {
   writeValue,
   type PropertyInfo,
   type PropertyOptions,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { closePopup, showContextMenu, showMenuAt, showPopup, type MenuItem } from "./popup.tsx";
 import {

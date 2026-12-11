@@ -1,5 +1,5 @@
 // The host's sign-in policy: either verify backend game tokens (production) or trust the client's name (dev).
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import type { AuthResult, HelloInfo } from "../session.ts";
 import { sanitizeDisplayName } from "../session.ts";
 import {

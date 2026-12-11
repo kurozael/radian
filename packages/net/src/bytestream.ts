@@ -1,4 +1,4 @@
-import { Angles, Color, Guid, Rotation, Vector2, Vector3 } from "@radian/engine";
+import { Angles, Color, Guid, Rotation, Vector2, Vector3 } from "@radianengine/engine";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

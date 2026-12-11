@@ -3,9 +3,8 @@ import { basename, dirname, extname, join, relative, resolve, sep } from "node:p
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { contentHash } from "./project.mjs";
-// Node strips this module's types natively (it sticks to erasable TypeScript), so the runtime and the build share
-// one translator.
-import { registerFontLineHeight, translateDeclaration, translateSelector } from "../../packages/engine/src/ui/css/panel-css.ts";
+// Loads the monorepo source directly in workspace dev, or the bundled vendor build when installed from npm.
+import { registerFontLineHeight, translateDeclaration, translateSelector } from "./panel-css.mjs";
 
 /** Sass deprecations engine stylesheets trip on purpose (`@import`, global colour functions, `/` division). */
 const SILENCED = ["import", "global-builtin", "color-functions", "slash-div"];
@@ -452,7 +451,7 @@ export function vastUi(project) {
         return null;
 
       const css = projectFontFaces(project.assets, "/assets/", { versioned });
-      return `import { registerFontLineHeight } from "@radian/engine/client";
+      return `import { registerFontLineHeight } from "@radianengine/engine/client";
 const style = document.createElement("style");
 style.dataset.vastFonts = "";
 style.textContent = ${JSON.stringify(css)};

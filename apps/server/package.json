@@ -1,5 +1,5 @@
 {
-  "name": "@radian/server",
+  "name": "@radianengine/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,16 +8,16 @@
     "./publish": "./src/publish/index.ts"
   },
   "scripts": {
-    "dev": "tsx watch --import @radian/build/register src/main.ts",
-    "start": "tsx --import @radian/build/register src/main.ts",
+    "dev": "tsx watch --import @radianengine/build/register src/main.ts",
+    "start": "tsx --import @radianengine/build/register src/main.ts",
     "build": "node build.mjs",
     "serve": "node dist/main.js"
   },
   "dependencies": {
-    "@radian/engine": "*",
-    "@radian/net": "*"
+    "@radianengine/engine": "*",
+    "@radianengine/net": "*"
   },
   "devDependencies": {
-    "@radian/build": "*"
+    "@radianengine/build": "*"
   }
 }

@@ -7,16 +7,35 @@ const NAV_ITEMS = [
   { href: "#editor", label: "Editor" },
   { href: "#showcase", label: "Showcase" },
   { href: "#architecture", label: "Architecture" },
-  { href: "#docs", label: "Roadmap" },
+  { href: "/docs", label: "Docs" },
 ];
 
-export function Navbar({ onGetStarted }: { onGetStarted: () => void }) {
+export function Navbar({
+  activeView,
+  onNavigate,
+  onGetStarted,
+}: {
+  activeView: "home" | "docs";
+  onNavigate: (path: string) => void;
+  onGetStarted: () => void;
+}) {
   const [open, setOpen] = useState(false);
+
+  const handleLink = (e: MouseEvent, href: string) => {
+    e.preventDefault();
+    setOpen(false);
+    onNavigate(href);
+  };
 
   return (
     <header class="navbar">
       <div class="container navbar-inner">
-        <a href="#top" class="brand-link" aria-label={`${brand.name} Home`}>
+        <a
+          href="/"
+          class="brand-link"
+          aria-label={`${brand.name} Home`}
+          onClick={(e) => handleLink(e, "/")}
+        >
           <BrandMark size={26} />
           <span>{brand.name}</span>
           <span class="brand-tag">WEBGPU</span>
@@ -24,7 +43,12 @@ export function Navbar({ onGetStarted }: { onGetStarted: () => void }) {
 
         <nav class="nav-links" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a
+              key={item.href}
+              href={item.href}
+              class={item.href === "/docs" && activeView === "docs" ? "active" : undefined}
+              onClick={(e) => handleLink(e, item.href)}
+            >
               {item.label}
             </a>
           ))}
@@ -37,7 +61,7 @@ export function Navbar({ onGetStarted }: { onGetStarted: () => void }) {
           </a>
           <a class="btn btn-play" href={brand.editorUrl}>
             <PlayIcon size={12} />
-            <span>Try Editor</span>
+            <span>Open Editor</span>
           </a>
           <button type="button" class="btn btn-primary" onClick={onGetStarted}>
             Get Started
@@ -57,7 +81,7 @@ export function Navbar({ onGetStarted }: { onGetStarted: () => void }) {
 
       <div class={`mobile-drawer${open ? " open" : ""}`}>
         {NAV_ITEMS.map((item) => (
-          <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+          <a key={item.href} href={item.href} onClick={(e) => handleLink(e, item.href)}>
             {item.label}
           </a>
         ))}

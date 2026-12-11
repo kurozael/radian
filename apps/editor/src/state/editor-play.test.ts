@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Language, Physics, RealTime, ResourceLibrary, Sound, SoundHandle, type AssetProvider } from "@radian/engine/client";
+import { Language, Physics, RealTime, ResourceLibrary, Sound, SoundHandle, type AssetProvider } from "@radianengine/engine/client";
 import { editor } from "./editor.ts";
 import type { EditorDocument } from "./document.ts";
 

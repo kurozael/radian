@@ -1,15 +1,49 @@
 {
-  "name": "@radian/engine",
+  "name": "@radianengine/engine",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Vast engine: GameObject/Component scene graph, math, serialization and a WebGPU renderer",
+  "description": "Radian Engine: TypeScript & WebGPU 3D scene graph, Forward+ HDR renderer, PBR materials, physics, audio, and reactive UI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git",
+    "directory": "packages/engine"
+  },
+  "homepage": "https://radianengine.com",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./client": "./src/client.ts",
-    "./node": "./src/node.ts",
-    "./jsx-runtime": "./src/ui/jsx-runtime.ts",
-    "./jsx-dev-runtime": "./src/ui/jsx-runtime.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "source": "./src/client.ts",
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./node": {
+      "source": "./src/node.ts",
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./jsx-runtime": {
+      "source": "./src/ui/jsx-runtime.ts",
+      "types": "./dist/ui/jsx-runtime.d.ts",
+      "import": "./dist/ui/jsx-runtime.js"
+    },
+    "./jsx-dev-runtime": {
+      "source": "./src/ui/jsx-runtime.ts",
+      "types": "./dist/ui/jsx-runtime.d.ts",
+      "import": "./dist/ui/jsx-runtime.js"
+    }
   },
   "dependencies": {
     "meshoptimizer": "1.3.0",

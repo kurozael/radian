@@ -16,8 +16,8 @@ import {
   type PublishedProject,
   type ServerTargetId,
   type ShippedPackage,
-} from "@radian/server/publish";
-import { finalizeClientBuild } from "@radian/build";
+} from "@radianengine/server/publish";
+import { finalizeClientBuild } from "@radianengine/build";
 import type { ProjectPaths } from "./paths.ts";
 import { findSecretsInFolder, publishSettings, settingsStore } from "./settings/publish.ts";
 
@@ -230,7 +230,7 @@ async function runBuild(job: BuildJob, paths: ProjectPaths, options: BuildOption
 
     if (!options.serverOnly) {
       info(`Building the ${project.title} client`);
-      await run(job, "npm", ["run", "build", "-w", "@radian/client", "--", "--outDir", join(outputDir, "client"), "--emptyOutDir"], paths.root, { ...projectEnv, ...settings.clientEnv, VAST_BUILD_VERSION: version });
+      await run(job, "npm", ["run", "build", "-w", "@radianengine/client", "--", "--outDir", join(outputDir, "client"), "--emptyOutDir"], paths.root, { ...projectEnv, ...settings.clientEnv, VAST_BUILD_VERSION: version });
 
       const clientAssets = join(outputDir, "client", "assets");
       if (!existsSync(join(clientAssets, "manifest.json"))) {
@@ -269,7 +269,7 @@ async function runBuild(job: BuildJob, paths: ProjectPaths, options: BuildOption
 
     info(`Building the ${project.title} dedicated server for ${target.id}`);
     const serverDir = join(outputDir, "server");
-    await run(job, "npm", ["run", "build", "-w", "@radian/server", "--", "--outfile", join(serverDir, "main.js")], paths.root, projectEnv);
+    await run(job, "npm", ["run", "build", "-w", "@radianengine/server", "--", "--outfile", join(serverDir, "main.js")], paths.root, projectEnv);
     if (!existsSync(join(serverDir, "main.js")))
       throw new Error("The server build produced no main.js");
 

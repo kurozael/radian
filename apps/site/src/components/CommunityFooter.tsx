@@ -9,10 +9,10 @@ const ROADMAP = [
     body: "Clustered compute lighting, ShadowCache, froxel fog, GGX SSR, HDR refraction, zero-install browser editor, and the EditorExtensions viewport addon API.",
   },
   {
-    status: "next" as const,
-    badge: "IN PROGRESS",
+    status: "live" as const,
+    badge: "SHIPPED TODAY",
     title: "Standalone npm Packages & Starter Templates",
-    body: `Publishing ${brand.enginePkg}, ${brand.netPkg}, and ${brand.editorPkg} with zero-config Vite templates (${brand.cliCommand}) and interactive docs.`,
+    body: `Publishing ${brand.enginePkg}, ${brand.netPkg}, ${brand.editorPkg}, and @radianengine/build with zero-config Vite templates (${brand.cliCommand}) and interactive docs.`,
   },
   {
     status: "planned" as const,
@@ -22,7 +22,7 @@ const ROADMAP = [
   },
 ] as const;
 
-export function CommunityFooter({ onGetStarted }: { onGetStarted: () => void }) {
+export function CommunityFooter({ onGetStarted, onOpenDocs }: { onGetStarted: () => void; onOpenDocs: () => void }) {
   return (
     <>
       <section id="docs" class="section">
@@ -55,6 +55,16 @@ export function CommunityFooter({ onGetStarted }: { onGetStarted: () => void }) 
               <button type="button" class="btn btn-primary" onClick={onGetStarted}>
                 Copy CLI Command <ArrowRightIcon />
               </button>
+              <a
+                class="btn"
+                href="/docs"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenDocs();
+                }}
+              >
+                Read Interactive Docs
+              </a>
               <a class="btn" href={brand.githubUrl} target="_blank" rel="noreferrer">
                 <GitHubIcon size={15} /> View {brand.githubRepo}
               </a>

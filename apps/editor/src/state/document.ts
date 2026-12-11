@@ -15,7 +15,7 @@ import {
   saveSceneJson,
   serializeObject,
   type GameObjectJson,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { EditorApi } from "./api-client.ts";
 
 /** What a document edits. */

@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, EditorExtensions, PointLight, type EditorViewportContext, type EditorViewportToolControls } from "@radian/engine";
+import { Color, DirectionalLight, EditorExtensions, PointLight, type EditorViewportContext, type EditorViewportToolControls } from "@radianengine/engine";
 import { PrimitiveMesh } from "../components.ts";
 
 interface LightingPreset {

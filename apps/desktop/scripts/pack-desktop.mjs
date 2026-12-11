@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generic desktop app packager for `@radian/desktop`. Reads branding from the
+// Generic desktop app packager for `@radianengine/desktop`. Reads branding from the
 // selected project file, bundles `apps/desktop`, writes an optional build-time
 // `desktop-config.json` (title, updateUrl, authScheme), and invokes
 // `electron-builder` with either `--dir` (unpacked executable) or full
@@ -9,7 +9,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFi
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { projectFromEnvironment, REPO_ROOT } from "@radian/build";
+import { projectFromEnvironment, REPO_ROOT } from "@radianengine/build";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(__dirname, "..");
@@ -96,7 +96,7 @@ if (launcherOnly && !updateUrl) {
 const clientDir = path.resolve(values["client-dir"] ?? path.join(REPO_ROOT, "apps/client/dist"));
 if (!launcherOnly && !existsSync(path.join(clientDir, "index.html"))) {
   console.error(`Desktop packaging requires a built client directory containing index.html (not found at ${clientDir}).`);
-  console.error("Run `npm run build -w @radian/client` or `npm run publish -- --client-only` first (or pass --launcher-only --update-url <url>).");
+  console.error("Run `npm run build -w @radianengine/client` or `npm run publish -- --client-only` first (or pass --launcher-only --update-url <url>).");
   process.exit(1);
 }
 

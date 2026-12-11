@@ -1,4 +1,4 @@
-import { Angles, BBox, MathX, Ray, Rotation, Vector2, Vector3 } from "@radian/engine";
+import { Angles, BBox, MathX, Ray, Rotation, Vector2, Vector3 } from "@radianengine/engine";
 
 /** Minimum editor camera fly speed in world units per second. */
 export const MIN_FLY_SPEED = 20;

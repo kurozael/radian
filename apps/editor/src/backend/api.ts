@@ -8,7 +8,7 @@ import { dedicatedServerStatus, startDedicatedServer, stopDedicatedServer } from
 import { buildCodeTree, codeRoot, createScript } from "./code.ts";
 import { handleSettingsRoute } from "./settings/routes.ts";
 import { handleDeployRoute } from "./deploy/routes.ts";
-import { displayPath } from "@radian/build";
+import { displayPath } from "@radianengine/build";
 
 /** One node of the asset tree sent to the asset browser. */
 export interface AssetEntry {

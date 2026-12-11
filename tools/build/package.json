@@ -1,13 +1,40 @@
 {
-  "name": "@radian/build",
-  "private": true,
+  "name": "@radianengine/build",
+  "version": "0.1.0",
   "type": "module",
-  "description": "Shared toolchain helpers: project resolution, the project-code Vite plugin with hotload, decorator lowering (and the tsx field hook, ./register)",
+  "description": "Zero-config Vite plugin and toolchain helpers for Radian Engine: project resolution, TC39 decorator lowering, hotload, UI stylesheets, and asset serving.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurozael/radian.git",
+    "directory": "tools/build"
+  },
+  "homepage": "https://radianengine.com",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "*.mjs",
+    "*.d.ts",
+    "!*.test.*",
+    "!build-packages.mjs",
+    "vendor",
+    "LICENSE",
+    "README.md"
+  ],
   "exports": {
     ".": {
       "types": "./index.d.ts",
       "default": "./index.mjs"
     },
     "./register": "./register.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.34",
+    "sass": "^1.108.2"
+  },
+  "peerDependencies": {
+    "vite": ">=6.0.0"
   }
 }

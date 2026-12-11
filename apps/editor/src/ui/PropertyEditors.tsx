@@ -33,7 +33,7 @@ import {
   type CurveJson,
   type PropertyOptions,
   type SceneVolumeJson,
-} from "@radian/engine";
+} from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { ASSET_DRAG } from "./Hierarchy.tsx";
 import { showAssetPicker } from "./AssetPicker.tsx";

@@ -1,6 +1,6 @@
 import { computed, signal, useComputed } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
-import { Log } from "@radian/engine";
+import { Log } from "@radianengine/engine";
 import { editor, type BrowserRoot } from "../state/editor.ts";
 import { EditorApi, type AssetEntry } from "../state/api-client.ts";
 import { sandboxAssetUrl } from "../state/sandbox-api.ts";

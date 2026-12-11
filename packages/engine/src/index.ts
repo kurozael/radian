@@ -1,5 +1,5 @@
 // Isomorphic engine core: safe to import on the dedicated server, in the browser and in tools.
-// Client-only code (WebGPU renderer, input, UI, audio) lives behind the "@radian/engine/client" entry.
+// Client-only code (WebGPU renderer, input, UI, audio) lives behind the "@radianengine/engine/client" entry.
 import "./core/polyfills.ts";
 
 export * from "./math/index.ts";
