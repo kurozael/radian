@@ -1,6 +1,6 @@
 import { signal } from "@preact/signals";
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { exportCurrentProjectZip, IS_WEB_SANDBOX, webProjectOpen } from "../state/sandbox-api.ts";
 import { createObjectItems, newDocument, newFolder, newScript, openDocumentPicker, promptNewLocalProject, saveAsPrefab } from "./actions.tsx";
 import { bottomTab, fullscreen, publishTarget, resetLayout, toggleFullscreen } from "./layout.ts";
 import { IconColors } from "./icons.ts";
@@ -59,10 +59,10 @@ function fileMenu(): MenuItem[] {
   const items: MenuItem[] = [];
 
   if (IS_WEB_SANDBOX) {
-    const canPick = supportsLocalFolderPicker();
     items.push(
-      { label: "Open Project Folder...", icon: "folder_open", iconColor: IconColors.folder, disabled: !canPick, action: () => void editor.openLocalFolder() },
-      { label: "New Project...", icon: "create_new_folder", iconColor: IconColors.scene, disabled: !canPick, action: () => void promptNewLocalProject() },
+      { label: "Open Project Folder...", icon: "folder_open", iconColor: IconColors.folder, action: () => void editor.openLocalFolder() },
+      { label: "New Project...", icon: "create_new_folder", iconColor: IconColors.scene, action: () => void promptNewLocalProject() },
+      { label: "Export Project (.zip)", icon: "download", disabled: !webProjectOpen.value, action: () => void exportCurrentProjectZip() },
       { label: "Close Project", icon: "eject", disabled: !webProjectOpen.value, action: () => void editor.closeLocalProject() },
       { separator: true },
     );

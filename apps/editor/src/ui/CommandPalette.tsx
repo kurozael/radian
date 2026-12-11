@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { GameObject } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { getIndexedFiles } from "../state/asset-index.ts";
-import { IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { exportCurrentProjectZip, IS_WEB_SANDBOX, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
 import { IconColors, assetColor, assetIcon, objectIcon } from "./icons.ts";
 import { bottomTab, resetLayout, toggleFullscreen } from "./layout.ts";
 import { infoModal, publishProject } from "./menus.tsx";
@@ -229,6 +229,14 @@ function buildEntries(mode: "all" | "commands" | "files"): PaletteEntry[] {
         when: IS_WEB_SANDBOX && supportsLocalFolderPicker(),
         priority: 45,
         run: () => void promptNewLocalProject(),
+      },
+      {
+        key: "cmd:export-local-zip",
+        label: "Export Project as ZIP",
+        icon: "download",
+        when: IS_WEB_SANDBOX && webProjectOpen.value,
+        priority: 38,
+        run: () => void exportCurrentProjectZip(),
       },
       {
         key: "cmd:close-local-project",

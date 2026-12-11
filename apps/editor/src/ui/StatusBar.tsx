@@ -1,5 +1,5 @@
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, sandboxFolderName, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { IS_WEB_SANDBOX, sandboxFolderName, sandboxSource, webProjectOpen } from "../state/sandbox-api.ts";
 import { bottomTab } from "./layout.ts";
 import { infoModal } from "./menus.tsx";
 import { openCommandPalette } from "./CommandPalette.tsx";
@@ -108,14 +108,20 @@ export function StatusBar() {
           <button
             class={`status-item${webProjectOpen.value ? " good" : " muted"}`}
             title={
-              webProjectOpen.value
-                ? `Editing local project folder '${sandboxFolderName.value}' directly on disk (click to switch folder)`
-                : "No local project folder open (click to open a project from disk)"
+              !webProjectOpen.value
+                ? "No project open (click to open a project folder from disk)"
+                : sandboxSource.value === "browser-storage"
+                  ? `Editing '${sandboxFolderName.value}' in local browser storage (use Export .zip to save to disk)`
+                  : `Editing local project folder '${sandboxFolderName.value}' directly on disk (click to switch folder)`
             }
-            onClick={() => supportsLocalFolderPicker() && void editor.openLocalFolder()}
+            onClick={() => void editor.openLocalFolder()}
           >
             <span class={`status-dot ${webProjectOpen.value ? "good" : "muted"}`} />
-            {webProjectOpen.value ? `Local Disk: ${sandboxFolderName.value}` : "No Project Open"}
+            {!webProjectOpen.value
+              ? "No Project Open"
+              : sandboxSource.value === "browser-storage"
+                ? `Browser Storage: ${sandboxFolderName.value}`
+                : `Local Disk: ${sandboxFolderName.value}`}
           </button>
         ) : (
           <button

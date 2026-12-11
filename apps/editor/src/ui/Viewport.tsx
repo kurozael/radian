@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { BBox, CameraComponent, FovAxis, Input, ModelRenderer, ScreenPanel, Vector2, type GameObject, type Scene } from "@radianengine/engine/client";
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, recentLocalProjects, removeRecentProject, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { IS_WEB_SANDBOX, recentLocalProjects, removeRecentProject, supportsDirectDiskAccess, webProjectOpen } from "../state/sandbox-api.ts";
 import type { EditorDocument } from "../state/document.ts";
 import { DEFAULT_FLY_SPEED, EditorCamera, MAX_FLY_SPEED, MIN_FLY_SPEED, formatCameraSpeed } from "../viewport/editor-camera.ts";
 import { TransformGizmo } from "../viewport/gizmo.ts";
@@ -687,22 +687,23 @@ export function Viewport() {
               </div>
               <div class="quickstart-title">Radian Editor</div>
               <div class="quickstart-sub">
-                Open a Radian project folder from your disk or create a new project. All scenes, prefabs, assets, and settings save directly to your local files.
+                {supportsDirectDiskAccess()
+                  ? "Open a Radian project folder from your disk or create a new project. All scenes, prefabs, assets, and settings save directly to your local files."
+                  : "Open a Radian project folder from your disk or create a new project directly in your browser. Use Export (.zip) anytime to save your files back to disk."}
               </div>
-              {supportsLocalFolderPicker() ? (
-                <div class="quickstart-actions">
-                  <button class="btn primary" onClick={() => void editor.openLocalFolder()}>
-                    <span class="icon">folder_open</span>
-                    Open Project Folder
-                  </button>
-                  <button class="btn" onClick={() => void promptNewLocalProject()}>
-                    <span class="icon">create_new_folder</span>
-                    New Project
-                  </button>
-                </div>
-              ) : (
-                <div class="quickstart-sub" style={{ color: "var(--warn)" }}>
-                  Direct local disk editing requires Chrome, Edge, or another browser supporting the File System Access API.
+              <div class="quickstart-actions">
+                <button class="btn primary" onClick={() => void editor.openLocalFolder()}>
+                  <span class="icon">folder_open</span>
+                  Open Project Folder
+                </button>
+                <button class="btn" onClick={() => void promptNewLocalProject()}>
+                  <span class="icon">create_new_folder</span>
+                  New Project
+                </button>
+              </div>
+              {!supportsDirectDiskAccess() && (
+                <div class="quickstart-sub" style={{ fontSize: "11.5px", color: "var(--text-dim)", marginTop: "2px" }}>
+                  Firefox &amp; Safari persist edits locally in IndexedDB (use Chrome or Edge for direct live disk sync).
                 </div>
               )}
               {recentLocalProjects.value.length > 0 && (

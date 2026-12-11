@@ -1,6 +1,7 @@
 import { Log, type GameObject } from "@radianengine/engine";
 import { editor } from "../state/editor.ts";
 import { EditorApi, type AssetEntry } from "../state/api-client.ts";
+import { supportsDirectDiskAccess } from "../state/sandbox-api.ts";
 import { askText } from "./dialog.tsx";
 import { showAssetPicker } from "./AssetPicker.tsx";
 import { IconColors } from "./icons.ts";
@@ -40,15 +41,18 @@ export function revealAsset(path: string): void {
   editor.assetSelection.value = path;
 }
 
-/** Ask for a project title, then pick a local folder on disk to scaffold and open a new Radian project. */
+/** Ask for a project title, then scaffold and open a new Radian project (on disk in Chrome/Edge or in browser storage in Firefox/Safari). */
 export async function promptNewLocalProject(): Promise<void> {
+  const direct = supportsDirectDiskAccess();
   const title = await askText({
-    title: "New Local Project",
+    title: direct ? "New Local Project" : "New Project",
     icon: "create_new_folder",
-    message: "Choose a name for your project, then select the destination folder on your disk.",
+    message: direct
+      ? "Choose a name for your project, then select the destination folder on your disk."
+      : "Choose a name for your project. Files persist locally in your browser and can be downloaded as a .zip anytime.",
     placeholder: "My Radian Game",
     value: "My Radian Game",
-    confirmLabel: "Choose Folder...",
+    confirmLabel: direct ? "Choose Folder..." : "Create Project",
   });
   if (title)
     await editor.createLocalProject(title);

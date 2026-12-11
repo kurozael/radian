@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import type { AssetEntry, BuildJob, BuildTargetList, CodeTree, CreatedScript, ProjectInfo, ServerStatus } from "./api-client.ts";
+import { deleteIdbProject, exportDirectoryAsZip, IdbFsDirHandle, pickFolderViaFileInput } from "./browser-fs.ts";
 
 /** True when the editor was built as the hosted web application (`VITE_EDITOR_WEB=1`). */
 export const IS_WEB_SANDBOX = import.meta.env.VITE_EDITOR_WEB === "1";
@@ -7,12 +8,13 @@ export const IS_WEB_SANDBOX = import.meta.env.VITE_EDITOR_WEB === "1";
 /** Base URL with trailing slash (e.g. `/` locally or `/editor/` when hosted under subpath). */
 export const EDITOR_BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-/** One recently opened local folder stored in browser IndexedDB. */
+/** One recently opened local folder or browser-persisted project stored in IndexedDB. */
 export interface RecentProjectEntry {
   id: string;
   name: string;
   title: string;
   lastOpened: number;
+  storageKind?: "local-folder" | "browser-storage";
 }
 
 /** True when a local project folder is currently mounted in the web editor. */
@@ -21,15 +23,24 @@ export const webProjectOpen = signal(false);
 /** Folder name of the currently mounted local project, or null when on the Project Launcher. */
 export const sandboxFolderName = signal<string | null>(null);
 
-/** Recently opened local projects persisted in IndexedDB (handles live in IDB). */
+/** Recently opened local projects persisted in IndexedDB. */
 export const recentLocalProjects = signal<RecentProjectEntry[]>([]);
 
-/** Kept for compatibility with UI components checking local folder state. */
-export const sandboxSource = signal<"none" | "local-folder">("none");
+/** Active workspace backing store in hosted web mode. */
+export const sandboxSource = signal<"none" | "local-folder" | "browser-storage">("none");
 
-/** True when the browser supports the File System Access API (`showDirectoryPicker`). */
+/** True when the browser supports direct read/write disk access (`showDirectoryPicker`, e.g. Chrome/Edge). */
+export function supportsDirectDiskAccess(): boolean {
+  if (typeof window === "undefined")
+    return false;
+  if (new URLSearchParams(window.location.search).get("storage") === "browser")
+    return false;
+  return typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker === "function";
+}
+
+/** True when the browser can open or create local projects (direct disk on Chrome/Edge, folder import + IndexedDB + ZIP export on Firefox/Safari). */
 export function supportsLocalFolderPicker(): boolean {
-  return typeof window !== "undefined" && typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker === "function";
+  return typeof document !== "undefined";
 }
 
 interface FsPermissionDescriptor {
@@ -47,17 +58,18 @@ export interface FsDirHandle {
   requestPermission?(desc?: FsPermissionDescriptor): Promise<"granted" | "denied" | "prompt">;
 }
 
-interface FsFileHandle {
+export interface FsFileHandle {
   readonly kind: "file";
   readonly name: string;
   getFile(): Promise<File>;
   createWritable(): Promise<{ write(data: string | Blob | ArrayBuffer): Promise<void>; close(): Promise<void> }>;
 }
 
-type FsHandle = FsDirHandle | FsFileHandle;
+export type FsHandle = FsDirHandle | FsFileHandle;
 
 interface StoredRecentProject extends RecentProjectEntry {
-  handle: FsDirHandle;
+  handle?: FsDirHandle;
+  projectId?: string;
 }
 
 const DB_NAME = "radian-local-projects-v1";
@@ -128,7 +140,13 @@ export async function refreshRecentProjects(): Promise<RecentProjectEntry[]> {
         const rows = ((req.result as StoredRecentProject[] | undefined) ?? [])
           .sort((a, b) => b.lastOpened - a.lastOpened)
           .slice(0, 10);
-        const list = rows.map(({ id, name, title, lastOpened }) => ({ id, name, title, lastOpened }));
+        const list = rows.map(({ id, name, title, lastOpened, storageKind }) => ({
+          id,
+          name,
+          title,
+          lastOpened,
+          storageKind: storageKind ?? "local-folder",
+        }));
         recentLocalProjects.value = list;
         resolve(list);
       };
@@ -144,8 +162,11 @@ async function saveRecentProject(handle: FsDirHandle, title: string): Promise<vo
   if (!db)
     return;
 
-  const id = `dir:${handle.name}`;
-  const entry: StoredRecentProject = { id, name: handle.name, title, lastOpened: Date.now(), handle };
+  const isIdb = handle instanceof IdbFsDirHandle;
+  const id = isIdb ? `idb:${handle.projectId}` : `dir:${handle.name}`;
+  const entry: StoredRecentProject = isIdb
+    ? { id, name: handle.name, title, lastOpened: Date.now(), storageKind: "browser-storage", projectId: handle.projectId }
+    : { id, name: handle.name, title, lastOpened: Date.now(), storageKind: "local-folder", handle };
 
   await new Promise<void>((resolve) => {
     try {
@@ -165,6 +186,11 @@ export async function removeRecentProject(id: string): Promise<void> {
   const db = await openDb();
   if (!db)
     return;
+
+  if (id.startsWith("idb:")) {
+    const projectId = id.slice(4);
+    await deleteIdbProject(projectId).catch(() => {});
+  }
 
   await new Promise<void>((resolve) => {
     try {
@@ -333,7 +359,7 @@ async function mountDirectoryHandle(root: FsDirHandle): Promise<void> {
 
   const title = typeof projectJson?.Title === "string" && projectJson.Title.trim() ? projectJson.Title.trim() : root.name;
   webProjectOpen.value = true;
-  sandboxSource.value = "local-folder";
+  sandboxSource.value = root instanceof IdbFsDirHandle ? "browser-storage" : "local-folder";
   sandboxFolderName.value = root.name;
 
   await saveRecentProject(root, title);
@@ -341,18 +367,35 @@ async function mountDirectoryHandle(root: FsDirHandle): Promise<void> {
   notifyCodeChanged();
 }
 
-/** Prompt the user to pick an existing local project or assets folder on disk. */
+/** Prompt the user to pick an existing local project folder on disk (direct access in Chrome/Edge, folder import in Firefox/Safari). */
 export async function openLocalFolderWorkspace(): Promise<boolean> {
-  if (!supportsLocalFolderPicker())
-    throw new Error("Local folder access requires Chrome, Edge, or another browser supporting the File System Access API.");
+  if (supportsDirectDiskAccess()) {
+    const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
+    const root = await picker({ mode: "readwrite" });
+    await mountDirectoryHandle(root);
+    return true;
+  }
 
-  const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
-  const root = await picker({ mode: "readwrite" });
+  const picked = await pickFolderViaFileInput();
+  if (!picked)
+    return false;
+
+  const projectId = picked.folderName.toLowerCase().replace(/[^a-z0-9_-]+/g, "-") || "local-project";
+  await deleteIdbProject(projectId).catch(() => {});
+  const root = new IdbFsDirHandle(projectId, picked.folderName);
+
+  for (const item of picked.files) {
+    const fh = await resolveFileHandle(root, item.relPath, true);
+    const w = await fh.createWritable();
+    await w.write(item.file);
+    await w.close();
+  }
+
   await mountDirectoryHandle(root);
   return true;
 }
 
-/** Reopen a previously used local project from IndexedDB recent handles. */
+/** Reopen a previously used local project from IndexedDB recent handles or browser-persisted projects. */
 export async function openRecentLocalProject(id: string): Promise<boolean> {
   const db = await openDb();
   if (!db)
@@ -369,7 +412,17 @@ export async function openRecentLocalProject(id: string): Promise<boolean> {
     }
   });
 
-  if (!entry?.handle) {
+  if (!entry) {
+    await removeRecentProject(id);
+    throw new Error("That recent project entry is no longer available.");
+  }
+
+  if (entry.storageKind === "browser-storage" && entry.projectId) {
+    await mountDirectoryHandle(new IdbFsDirHandle(entry.projectId, entry.name));
+    return true;
+  }
+
+  if (!entry.handle) {
     await removeRecentProject(id);
     throw new Error("That recent project entry is no longer available.");
   }
@@ -466,17 +519,19 @@ function makeStarterSceneJson(title: string): string {
   )}\n`;
 }
 
-/** Pick an empty/target folder on local disk, scaffold a new Radian project into it, and open it. */
+/** Scaffold a new Radian project (directly on disk in Chrome/Edge, or persisted in browser IndexedDB in Firefox/Safari) and open it. */
 export async function createNewLocalProject(title: string): Promise<boolean> {
-  if (!supportsLocalFolderPicker())
-    throw new Error("Creating local projects requires Chrome, Edge, or another browser supporting the File System Access API.");
-
   const cleanTitle = title.trim() || "New Radian Project";
   const slug = cleanTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "radian-project";
 
-  const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
-  const root = await picker({ mode: "readwrite" });
-  await ensurePermission(root);
+  let root: FsDirHandle;
+  if (supportsDirectDiskAccess()) {
+    const picker = (window as unknown as { showDirectoryPicker: (opts?: { mode?: "read" | "readwrite" }) => Promise<FsDirHandle> }).showDirectoryPicker;
+    root = await picker({ mode: "readwrite" });
+    await ensurePermission(root);
+  } else {
+    root = new IdbFsDirHandle(slug, slug);
+  }
 
   const projectJson = {
     Title: cleanTitle,
@@ -510,6 +565,17 @@ export async function createNewLocalProject(title: string): Promise<boolean> {
 
   await mountDirectoryHandle(root);
   return true;
+}
+
+/** Download the currently mounted project folder as a standard `.zip` archive to disk. */
+export async function exportCurrentProjectZip(): Promise<number> {
+  if (!localRootHandle)
+    throw new Error("Open or create a project first before exporting.");
+
+  const ident = typeof localProjectJson?.Ident === "string" && localProjectJson.Ident.trim()
+    ? localProjectJson.Ident.trim()
+    : localRootHandle.name || "radian-project";
+  return exportDirectoryAsZip(localRootHandle, `${ident}.zip`);
 }
 
 /** Close the mounted local project and return to the Project Launcher. */

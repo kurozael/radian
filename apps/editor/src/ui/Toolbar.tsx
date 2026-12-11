@@ -1,5 +1,5 @@
 import { editor } from "../state/editor.ts";
-import { IS_WEB_SANDBOX, sandboxFolderName, supportsLocalFolderPicker, webProjectOpen } from "../state/sandbox-api.ts";
+import { exportCurrentProjectZip, IS_WEB_SANDBOX, sandboxFolderName, sandboxSource, supportsDirectDiskAccess, webProjectOpen } from "../state/sandbox-api.ts";
 import { promptNewLocalProject } from "./actions.tsx";
 import { fullscreen, toggleFullscreen } from "./layout.ts";
 import { CLIENT_URL, MenuBar, currentPublishTarget, infoModal, publishProject, publishTargetItems } from "./menus.tsx";
@@ -139,46 +139,59 @@ function PublishButton() {
   );
 }
 
-/** Controls shown in the right side of the top bar when hosted in the browser (local disk projects). */
+/** Controls shown in the right side of the top bar when hosted in the browser (local disk or browser-persisted projects). */
 function LocalWebProjectControls() {
   const open = webProjectOpen.value;
   const folder = sandboxFolderName.value;
   const project = editor.project.value;
-  const canPickFolder = supportsLocalFolderPicker();
+  const isBrowserStorage = sandboxSource.value === "browser-storage";
 
   return (
     <>
       {open && (
         <>
-          <span class="project-pill" title={`Editing local folder '${folder}' directly on disk`}>
+          <span
+            class="project-pill"
+            title={
+              isBrowserStorage
+                ? `Editing browser-persisted project '${folder}' (use Export .zip to save to disk)`
+                : `Editing local folder '${folder}' directly on disk`
+            }
+          >
             {project?.title || folder}
           </span>
           <button class="icon-button" title="Project Settings" onClick={() => openProjectSettings()}>
             <span class="icon">tune</span>
           </button>
+          {isBrowserStorage && (
+            <button
+              class="btn"
+              title="Download this entire project folder as a .zip archive to disk"
+              onClick={() => void exportCurrentProjectZip()}
+            >
+              <span class="icon">download</span>
+              Export .zip
+            </button>
+          )}
           <span class="divider" />
         </>
       )}
-      {canPickFolder && (
-        <>
-          <button
-            class="btn"
-            title="Create a new Radian project folder on your local disk"
-            onClick={() => void promptNewLocalProject()}
-          >
-            <span class="icon">create_new_folder</span>
-            New Project
-          </button>
-          <button
-            class="btn primary"
-            title="Open a local Radian project folder from your disk"
-            onClick={() => void editor.openLocalFolder()}
-          >
-            <span class="icon">folder_open</span>
-            {open ? "Switch Project" : "Open Project"}
-          </button>
-        </>
-      )}
+      <button
+        class="btn"
+        title={supportsDirectDiskAccess() ? "Create a new Radian project folder on your local disk" : "Create a new Radian project in browser storage"}
+        onClick={() => void promptNewLocalProject()}
+      >
+        <span class="icon">create_new_folder</span>
+        New Project
+      </button>
+      <button
+        class="btn primary"
+        title="Open a local Radian project folder from your disk"
+        onClick={() => void editor.openLocalFolder()}
+      >
+        <span class="icon">folder_open</span>
+        {open ? "Switch Project" : "Open Project"}
+      </button>
       <span class="divider" />
       <a class="btn ghost" href="/" title="Back to radianengine.com" style="text-decoration: none;">
         <span class="icon">home</span>
